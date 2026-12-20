@@ -25,7 +25,7 @@ Testele rulează pe o bază PostgreSQL + PostGIS separată, `roew_test`, pentru 
 
 ```sh
 docker run -d --name roew-test -e POSTGRES_USER=roew -e POSTGRES_PASSWORD=parola-locala \
-    -e POSTGRES_DB=roew_test -p 5433:5432 postgis/postgis:17-3.5
+    -e POSTGRES_DB=roew_test -p 5433:5432 postgis/postgis:17-3.7
 
 python3 -m venv .venv && . .venv/bin/activate
 pip install -r requirements-dev.txt
