@@ -6,6 +6,13 @@ Cât timp versiunea începe cu `0.`, o versiune minoră (de exemplu 0.4.0) poate
 
 ## [Nelansat]
 
+### Schimbat
+
+- PostgreSQL 17 + PostGIS 3.7 (înainte 3.5), atât în `compose.yaml`, cât și în testele din CI.
+- La pornire, aplicația actualizează extensia PostGIS din bază la versiunea din imagine (`postgis_extensions_upgrade()`), deci trecerea de la 3.5 la 3.7 nu cere comenzi manuale. **Fă un backup înainte de actualizare** (vezi README).
+- Dacă imaginea nouă schimbă versiunea colației (aici glibc 2.31 → 2.41), aplicația reconstruiește la pornire indexurile bazei (`REINDEX DATABASE`, apoi `REFRESH COLLATION VERSION`). Pornirea după actualizare durează cu câteva secunde mai mult.
+- uvicorn 0.58.0 (#2).
+
 ## [0.3.0] - 2026-12-20
 
 Prima versiune publică. Funcțional, corespunde versiunii 0.3, nepublicate.

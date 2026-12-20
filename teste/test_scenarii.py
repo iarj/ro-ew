@@ -259,3 +259,16 @@ async def test_comunicate_un_articol_defect_nu_blocheaza():
     e, = await ev("comunicat")
     assert e["stare"] == "activ" and "radar" in e["titlu"]
     assert (await stare.sinteza())["situatie"] == "fara_raportari", "un comunicat nu e pericol în curs"
+
+
+async def test_postgis_la_versiunea_imaginii():
+    """După pornire, extensia din bază are versiunea bibliotecii din imagine (soft upgrade la nevoie)."""
+    await db.reconstruieste_colatia()
+    await db.actualizeaza_postgis()
+    c = (await db.interogare("""SELECT datcollversion IS NOT DISTINCT FROM
+        pg_database_collation_actual_version(oid) AS ok FROM pg_database WHERE datname = current_database()"""))[0]
+    assert c["ok"]
+    r = (await db.interogare(
+        """SELECT e.extversion, a.default_version FROM pg_extension e
+           JOIN pg_available_extensions a ON a.name = e.extname WHERE e.extname = 'postgis'"""))[0]
+    assert r["extversion"] == r["default_version"]

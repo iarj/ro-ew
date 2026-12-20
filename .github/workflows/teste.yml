@@ -1,5 +1,5 @@
 # Testele, la fiecare pull request și la fiecare push pe main.
-# Rulează pe aceeași bază ca în producție: PostgreSQL 17 + PostGIS 3.5.
+# Rulează pe aceeași bază ca în producție: PostgreSQL 17 + PostGIS 3.7.
 name: Teste
 
 on:
@@ -20,7 +20,7 @@ jobs:
     timeout-minutes: 15
     services:
       db:
-        image: postgis/postgis:17-3.5
+        image: postgis/postgis:17-3.7
         env:
           POSTGRES_USER: roew
           POSTGRES_PASSWORD: parola-ci

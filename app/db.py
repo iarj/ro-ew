@@ -5,6 +5,8 @@ import logging
 import re
 from pathlib import Path
 
+import psycopg
+from psycopg import sql
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 from psycopg_pool import AsyncConnectionPool
@@ -31,6 +33,8 @@ async def porneste():
                 raise
             log.warning("baza de date nu e gata: %s", e)
             await asyncio.sleep(2)
+    await reconstruieste_colatia()
+    await actualizeaza_postgis()
     async with pool.connection() as c:
         n = await (await c.execute("SELECT count(*) AS n FROM granita")).fetchone()
         if n["n"]:
@@ -46,6 +50,52 @@ async def porneste():
         await c.execute("INSERT INTO granita SELECT 1, ST_Union(geom) FROM judete")
         log.info("granița încărcată din %d județe", len(fc["features"]))
         await _incarca_nume_judete(c)
+
+
+async def reconstruieste_colatia():
+    """Reconstruiește indexurile când imaginea nouă are altă versiune a regulilor de sortare a textului.
+
+    Imaginile postgis/postgis pot schimba sistemul de bază (de exemplu glibc 2.31 în 17-3.5 și 2.41 în 17-3.7).
+    PostgreSQL avertizează atunci „collation version mismatch”: indexurile pe text au fost construite cu
+    vechile reguli și trebuie refăcute. Baza e mică, deci REINDEX la pornire durează câteva secunde.
+    """
+    try:
+        async with await psycopg.AsyncConnection.connect(config.DB, autocommit=True, row_factory=dict_row) as c:
+            r = await (await c.execute(
+                """SELECT datname, datcollversion AS veche, pg_database_collation_actual_version(oid) AS actuala
+                   FROM pg_database WHERE datname = current_database()""")).fetchone()
+            if not r or not r["veche"] or r["veche"] == r["actuala"]:
+                return
+            log.warning("colația bazei s-a schimbat (%s → %s): reconstruiesc indexurile", r["veche"], r["actuala"])
+            baza = sql.Identifier(r["datname"])
+            await c.execute(sql.SQL("REINDEX DATABASE {}").format(baza))
+            await c.execute(sql.SQL("ALTER DATABASE {} REFRESH COLLATION VERSION").format(baza))
+            log.info("indexurile au fost reconstruite")
+    except Exception:
+        log.exception("reconstruirea indexurilor după schimbarea colației a eșuat; aplicația continuă")
+
+
+async def actualizeaza_postgis():
+    """Aduce extensia PostGIS din bază la versiunea bibliotecii din imagine.
+
+    O imagine nouă (de exemplu postgis/postgis:17-3.7 în loc de 17-3.5) aduce bibliotecile noi, dar baza
+    existentă rămâne înregistrată cu versiunea veche până la postgis_extensions_upgrade() („soft upgrade”).
+    O eroare aici nu oprește aplicația: funcțiile vechi rămân disponibile, iar eroarea apare în log.
+    """
+    try:
+        async with pool.connection() as c:
+            r = await (await c.execute(
+                """SELECT e.extversion AS instalata, a.default_version AS disponibila
+                   FROM pg_extension e JOIN pg_available_extensions a ON a.name = e.extname
+                   WHERE e.extname = 'postgis'""")).fetchone()
+            if not r or r["instalata"] == r["disponibila"]:
+                return
+            log.info("PostGIS %s → %s: actualizez extensia", r["instalata"], r["disponibila"])
+            await c.execute("SELECT postgis_extensions_upgrade()")
+            v = await (await c.execute("SELECT extversion FROM pg_extension WHERE extname = 'postgis'")).fetchone()
+            log.info("PostGIS actualizat la %s", v["extversion"])
+    except Exception:
+        log.exception("actualizarea extensiei PostGIS a eșuat; aplicația continuă cu versiunea instalată")
 
 
 async def interogare(sql, param=None):

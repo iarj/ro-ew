@@ -6,7 +6,7 @@ Două containere, definite în `compose.yaml`:
 
 | Container | Ce conține |
 |---|---|
-| `db` | PostgreSQL 17 + PostGIS 3.5 (`postgis/postgis:17-3.5`); datele în `./date-postgres` |
+| `db` | PostgreSQL 17 + PostGIS 3.7 (`postgis/postgis:17-3.7`); datele în `./date-postgres` |
 | `app` | Python 3.13, FastAPI și uvicorn; colectoarele, regulile, API-ul și paginile web |
 
 Aplicația e un singur proces asincron. La pornire (`app/main.py`, `viata`):
