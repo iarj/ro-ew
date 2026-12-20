@@ -1,0 +1,88 @@
+# Regulile aplicației
+
+Regulile de mai jos decid ce apare pe hartă, ce situație se raportează și ce rămâne în istoric. Orice schimbare a lor se discută întâi într-un issue cu eticheta `reguli`, pentru că schimbă ce înțelege utilizatorul.
+
+## Principii
+
+- **Situația descrie ce s-a raportat, nu un grad de pericol.** Niciun nume de stare nu sugerează „sigur”.
+- **Fără predicții.** Pozițiile prezise de surse (de exemplu `predicted_lat` la MAPA.UA) nu se folosesc. „Raportată spre X” e afirmația sursei.
+- **Coroborat înseamnă origini independente**, nu mai multe site-uri care preiau din același loc.
+- **Trei momente pentru fiecare eveniment:** `publicat_la` (când a publicat sursa), `observat_la` (momentul la care se referă) și `colectat_la` (când a aflat aplicația).
+
+## Zone
+
+Distanța se măsoară de la eveniment până la granița României (uniunea județelor din `app/date/judete.geojson`).
+
+| Zonă | Condiție | Prag configurabil |
+|---|---|---|
+| 0 | în țară | |
+| 1 | sub 30 km de graniță | `ZONA1_KM` |
+| 2 | sub 170 km de graniță | `ZONA2_KM` |
+
+Pragul de 170 km include orașul Odesa (aproximativ 150 km de graniță), cu o marjă. Evenimentele aeriene mai departe de zona 2 nu se înregistrează.
+
+## Situația raportată (România)
+
+În ordinea gravității:
+
+| Situație | Când |
+|---|---|
+| `in_romania` | un obiect raportat în țară, sau o intrare în spațiul aerian raportată în ultimele 3 ore |
+| `langa_granita` | un obiect în zona 1 |
+| `in_regiune` | un obiect în zona 2, sau un incident în R. Moldova confirmat oficial în ultimele 90 de minute |
+| `necunoscut` | o sursă critică nu răspunde și nu există raportări |
+| `fara_raportari` | sursele critice răspund și nu raportează nimic. **Nu înseamnă că e sigur.** |
+
+Sursele critice sunt colectoarele MAPA.UA (`mapa_obiecte`, `mapa_incalcari_ro`). Un colector e considerat căzut dacă nu a reușit în ultimele 3 intervale (minimum 3 minute).
+
+**Alertele aeriene** (Tryvoha, alerts.in.ua) se afișează separat și nu schimbă situația: descriu un raion întreg, nu poziția unui obiect.
+
+## Situația pe județ
+
+Pentru fiecare dintre cele 42 de județe se aplică aceleași reguli, cu distanța măsurată până la județ:
+
+| Situație | Când |
+|---|---|
+| `in_judet` | obiect în județ |
+| `langa_judet` | obiect sub 30 km de județ |
+| `in_romania` | intrare în spațiul aerian raportată fără loc precis |
+| `in_regiune` | obiect sub 170 km de județ |
+| `necunoscut`, `fara_raportari` | ca la nivel național |
+
+**Evenimentele fără poziție** (intrările MAPA.UA `/countries`, comunicatele) se asociază județului numit în text. Dacă textul nu numește niciun județ, se asociază celor 8 județe de la granița cu Ucraina și R. Moldova: Maramureș, Satu Mare, Suceava, Botoșani, Iași, Vaslui, Galați, Tulcea. Regula e provizorie; lista se schimbă cu `JUDETE_GRANITA` (coduri NUTS separate prin virgulă).
+
+## Statutul raportării
+
+Câmpul `evaluare` din API. Se calculează din sursele evenimentului (`app/surse.py`):
+
+| Statut | Când |
+|---|---|
+| `declaratie_oficiala` | cel puțin o sursă e o autoritate din România sau R. Moldova |
+| `osint_coroborat` | surse din cel puțin două origini independente |
+| `declaratie_oficiala_ua` | Forțele Aeriene ale Ucrainei, fără confirmare din România |
+| `masuratoare` | doar instrumente (ADS-B, seismografe) |
+| `osint_neconfirmat` | o singură origine |
+
+Fiecare sursă are o origine declarată în `app/surse.py`. MAPA.UA și canalul Telegram al Forțelor Aeriene UA au aceeași origine (`telegram-ua`), deci nu se confirmă reciproc.
+
+## Expirare și corelare
+
+- **Expirare:** un obiect aerian nevăzut de 45 de minute (`TTL_AERIAN_MIN`) iese, chiar dacă sursa îl ține „activ”.
+- **Corelare:** un mesaj Telegram despre un loc aflat la sub 40 km și 20 de minute de un obiect urmărit, de același fel (dronă, rachetă sau bombă), devine sursă a obiectului, nu eveniment nou.
+- **Comunicatele oficiale** nu se leagă automat de obiecte: MApN și IGSU dau doar ziua, nu ora.
+
+## Istoric
+
+- **Perioadele de stare** (`istoric_situatie`) se păstrează pentru România și pentru fiecare județ. Un rând nou apare doar când se schimbă situația (la nivel național și când se schimbă colectorii căzuți) sau după o pauză a serviciului de peste 3 minute. O oprire mai scurtă, de exemplu o actualizare, nu apare ca gol. Pentru fiecare perioadă se păstrează maximele și motivele din momentul cel mai grav. Perioadele nu se șterg.
+- **Versiunile evenimentelor** (`evenimente_istoric`) se scriu de un trigger la fiecare schimbare de poziție sau de stare. Recitirile fără schimbări nu creează versiuni. Aeronavele ADS-B nu se versionează.
+- **Reconstruire:** perioada dinaintea primei înregistrări live se reface din versiunile salvate și din răspunsurile brute ale surselor, cu aceleași reguli, la pas de un minut, folosind momentul în care a aflat aplicația. Pe pagina `/istoric` apare hașurată. Starea surselor din acea perioadă nu se cunoaște, deci nu apare „necunoscut”.
+- **Traseele** sunt pozițiile raportate succesiv de sursă, unite cu o linie, nu traiectorii măsurate.
+
+## Păstrarea datelor
+
+| Ce | Cât |
+|---|---|
+| Răspunsul original al surselor (`brut`) | 30 de zile; pentru aeronave doar evenimentul |
+| Aeronave ADS-B încheiate | 2 zile |
+| Celelalte evenimente încheiate și versiunile lor | 180 de zile |
+| Perioadele de stare | nelimitat |

@@ -1,0 +1,43 @@
+name: Problemă (bug)
+description: Ceva nu funcționează cum e descris în documentație.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Aplicația nu înlocuiește RO-Alert. Într-o urgență, sună la 112.
+        Pentru o problemă de securitate **nu** folosi acest formular: vezi SECURITY.md.
+        Nu pune aici parole, tokenuri, conținutul `.env`, adresele IP sau numele mașinilor tale.
+  - type: input
+    id: versiune
+    attributes:
+      label: Versiunea
+      description: Din `/docs` (titlul paginii) sau din `app/config.py`.
+      placeholder: 0.3.0
+    validations:
+      required: true
+  - type: textarea
+    id: ce
+    attributes:
+      label: Ce s-a întâmplat
+      description: Ce ai văzut, ce te așteptai să vezi.
+    validations:
+      required: true
+  - type: textarea
+    id: pasi
+    attributes:
+      label: Pași de reproducere
+      placeholder: |
+        1. …
+        2. …
+  - type: textarea
+    id: loguri
+    attributes:
+      label: Loguri
+      description: "`docker compose logs --tail 100 app`, fără date sensibile."
+      render: text
+  - type: input
+    id: mediu
+    attributes:
+      label: Mediu
+      placeholder: Debian 13, Docker 29, instalat cu instaleaza.sh

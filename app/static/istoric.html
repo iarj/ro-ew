@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Istoric · RO Early Warning</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/leaflet/leaflet.css">
+<link rel="stylesheet" href="/static/vis-timeline/vis-timeline-graph2d.min.css">
+<link rel="stylesheet" href="/static/stil.css">
+<link rel="stylesheet" href="/static/istoric.css">
+</head>
+<body class="istoric">
+<main>
+  <div id="harta" aria-label="Hartă cu evenimentele din interval"></div>
+  <section id="banda" aria-label="Situația în timp">
+    <div id="timeline"></div>
+    <ul id="legenda"></ul>
+  </section>
+</main>
+<aside>
+  <header>
+    <p class="navigare"><a href="/">← Harta live</a></p>
+    <h1>Istoric</h1>
+    <form id="filtre">
+      <div class="rand">
+        <label>De la <input type="datetime-local" id="de_la" required></label>
+        <label>Până la <input type="datetime-local" id="pana_la" required></label>
+      </div>
+      <div class="rand rapid">
+        <button type="button" data-ore="24">Ultimele 24 h</button>
+        <button type="button" data-zi="0">Azi</button>
+        <button type="button" data-zi="1">Ieri</button>
+        <button type="button" data-ore="168">7 zile</button>
+      </div>
+      <fieldset>
+        <legend>Județe (cel mult 3)</legend>
+        <select id="j1" aria-label="Primul județ"></select>
+        <select id="j2" aria-label="Al doilea județ"></select>
+        <select id="j3" aria-label="Al treilea județ"></select>
+      </fieldset>
+      <button type="submit" class="principal">Afișează</button>
+    </form>
+    <p id="rezumat" role="status"></p>
+    <p class="nota">Raportări OSINT neconfirmate. Hașurat = reconstruit din datele salvate înainte de 0.3
+      (starea surselor din acea perioadă nu se cunoaște). Pentru județe, distanța e măsurată până la județ.</p>
+  </header>
+  <section>
+    <h2 id="titlu_lista">Evenimente</h2>
+    <p id="perioada_aleasa" hidden><span></span> <button type="button" id="tot_intervalul">Tot intervalul</button></p>
+    <ul id="lista"></ul>
+  </section>
+</aside>
+<script src="/static/leaflet/leaflet.js"></script>
+<script src="/static/vis-timeline/vis-timeline-graph2d.min.js"></script>
+<script src="/static/istoric.js"></script>
+</body>
+</html>

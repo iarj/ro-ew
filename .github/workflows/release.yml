@@ -1,0 +1,40 @@
+# La push-ul unui tag vX.Y.Z: arhivă din tag, SHA256SUMS și un release cu notele din CHANGELOG.md.
+# Vezi docs/mentenanta.md, „Cum fac un release”.
+name: Release
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Verifică versiunea
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          grep -q "^VERSIUNE = \"$v\"" app/config.py || { echo "::error::app/config.py nu are VERSIUNE = \"$v\""; exit 1; }
+          grep -q "^## \[$v\]" CHANGELOG.md || { echo "::error::CHANGELOG.md nu are secțiunea [$v]"; exit 1; }
+      - name: Arhivă și sume de control
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          git archive --format=tar.gz --prefix="ro-ew-$v/" -o "ro-ew-$v.tar.gz" "$GITHUB_REF_NAME"
+          sha256sum "ro-ew-$v.tar.gz" > SHA256SUMS
+          awk -v v="$v" '$0 ~ "^## \\[" v "\\]" {p=1; next} /^## \[/ {p=0} /^\[.*\]: http/ {p=0} p' CHANGELOG.md > note.md
+      - name: Publică release-ul
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            # Release creat din interfața GitHub: doar atașăm fișierele.
+            gh release upload "$GITHUB_REF_NAME" "ro-ew-$v.tar.gz" SHA256SUMS --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "ro-ew-$v.tar.gz" SHA256SUMS \
+              --title "ro-ew $v" --notes-file note.md --verify-tag
+          fi

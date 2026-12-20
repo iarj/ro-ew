@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RO Early Warning</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/leaflet/leaflet.css">
+<link rel="stylesheet" href="/static/stil.css">
+</head>
+<body>
+<div id="harta" aria-label="Hartă"></div>
+<aside>
+  <header>
+    <p id="nivel" role="status">Se încarcă…</p>
+    <ul id="motive"></ul>
+    <p id="alerte"></p>
+    <p class="nota">Raportări OSINT neconfirmate. Nu înlocuiește RO-Alert. Lipsa raportărilor nu înseamnă siguranță.</p>
+    <p class="nota"><a href="/istoric">Istoric: situația și evenimentele din zilele trecute →</a></p>
+  </header>
+  <section><h2>Evenimente active</h2><ul id="lista"></ul></section>
+  <section><h2>Surse</h2><ul id="surse"></ul></section>
+</aside>
+<script src="/static/leaflet/leaflet.js"></script>
+<script src="/static/harta.js"></script>
+</body>
+</html>

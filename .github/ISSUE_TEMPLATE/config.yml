@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Problemă de securitate
+    url: https://github.com/iarj/ro-ew/security/advisories/new
+    about: Raportează privat, nu într-un issue public.

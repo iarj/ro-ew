@@ -1,0 +1,52 @@
+/* Pagina Istoric. Culorile stărilor sunt aceleași ca pe harta live. */
+:root {
+  --s-fara: #2f5d73; --s-regiune: #8a5a00; --s-granita: #b3261e; --s-romania: #7d0d4c;
+  --s-fara-loc: #9c4f86; --s-necunoscut: #59646d;
+}
+body.istoric { grid-template-columns: 1fr 400px; }
+main { display: grid; grid-template-rows: 1fr auto; min-height: 0; min-width: 0; }
+body.istoric #harta { height: auto; min-height: 0; }
+#banda { border-top: 1px solid var(--linie); background: var(--card); padding: 8px 8px 4px; }
+#timeline { min-height: 90px; }
+#legenda { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 6px 4px 2px; font-size: 13px; color: var(--slab); }
+#legenda li { display: flex; align-items: center; gap: 6px; }
+#legenda i { width: 14px; height: 10px; border-radius: 2px; display: inline-block; }
+h1 { font-size: 20px; margin: 4px 0 10px; }
+.navigare { font-size: 14px; }
+#filtre { display: grid; gap: 10px; }
+#filtre .rand { display: flex; flex-wrap: wrap; gap: 8px; }
+#filtre label { display: grid; gap: 2px; font-size: 13px; color: var(--slab); flex: 1 1 150px; }
+#filtre input, #filtre select, #filtre button { font: inherit; color: inherit; background: var(--card);
+  border: 1px solid var(--linie); border-radius: 6px; padding: 5px 8px; min-height: 34px; }
+#filtre fieldset { border: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+#filtre legend { font-size: 13px; color: var(--slab); margin-bottom: 2px; padding: 0; }
+#filtre select { flex: 1 1 110px; min-width: 0; }
+#filtre .rapid button { flex: 1 1 auto; cursor: pointer; }
+#filtre .principal { background: #1f66ad; border-color: #1f66ad; color: #fff; font-weight: 600; cursor: pointer; }
+#rezumat { margin-top: 10px; }
+#perioada_aleasa { margin-bottom: 8px; font-size: 14px; }
+#perioada_aleasa button { font: inherit; font-size: 13px; margin-left: 6px; cursor: pointer; }
+#lista .meta { display: block; margin-top: 4px; }
+#lista .judete { display: block; }
+
+/* Benzile stărilor */
+.vis-item.s { border: 0; color: #fff; font-size: 12px; border-radius: 3px; }
+.vis-item.s .vis-item-content { padding: 2px 4px; }
+.vis-item.s-fara_raportari { background: var(--s-fara); }
+.vis-item.s-in_regiune { background: var(--s-regiune); }
+.vis-item.s-langa_granita, .vis-item.s-langa_judet { background: var(--s-granita); }
+.vis-item.s-in_romania, .vis-item.s-in_judet { background: var(--s-romania); }
+.vis-item.s-in_romania.judet { background: var(--s-fara-loc); }
+.vis-item.s-necunoscut { background: var(--s-necunoscut); }
+.vis-item.rec { background-image: repeating-linear-gradient(135deg, rgba(255,255,255,.28) 0 4px, transparent 4px 9px); }
+.vis-item.vis-selected { outline: 2px solid #f2c200; outline-offset: 1px; }
+.vis-timeline { border-color: var(--linie); }
+.vis-time-axis .vis-text, .vis-label .vis-inner { color: var(--text); }
+.vis-labelset .vis-label, .vis-panel.vis-left, .vis-panel.vis-center, .vis-time-axis .vis-grid.vis-minor { border-color: var(--linie); }
+.vis-tooltip { white-space: normal !important; max-width: 340px; font: 13px/1.4 system-ui, sans-serif !important;
+  background: var(--card) !important; color: var(--text) !important; border-color: var(--linie) !important; }
+
+@media (max-width: 760px) {
+  body.istoric { grid-template: 75dvh auto / 1fr; height: auto; }
+  body.istoric aside { overflow: visible; }
+}

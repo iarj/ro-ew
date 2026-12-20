@@ -1,0 +1,49 @@
+name: Sursă nouă
+description: Propune o sursă de date. Începe auditul descris în docs/surse.md.
+labels: ["sursa-noua", "necesita-audit"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        O sursă intră în cod doar după audit. Completează ce știi; restul se completează în discuție.
+        Regulile: docs/surse.md, „Cum se auditează o sursă nouă”.
+  - type: input
+    id: nume
+    attributes:
+      label: Sursa
+      placeholder: Numele și adresa principală
+    validations:
+      required: true
+  - type: textarea
+    id: ce-aduce
+    attributes:
+      label: Ce aduce în plus
+      description: Ce informație nu au sursele existente.
+    validations:
+      required: true
+  - type: textarea
+    id: acces
+    attributes:
+      label: Acces și limite
+      description: Endpoint, autentificare, limite de cereri.
+  - type: textarea
+    id: conditii
+    attributes:
+      label: Condiții de folosire
+      description: Link spre termeni și data citirii. Dacă nu există termeni publicați, scrie asta.
+    validations:
+      required: true
+  - type: textarea
+    id: provenienta
+    attributes:
+      label: Proveniență
+      description: De unde își ia sursa informația? Preia de la o sursă deja folosită?
+  - type: checkboxes
+    id: reguli
+    attributes:
+      label: Reguli
+      options:
+        - label: Sursa se poate citi fără să ocolim CAPTCHA, protecții anti-bot, autentificare sau limite de cereri.
+          required: true
+        - label: Sursa nu conține date personale despre persoane private.
+          required: true

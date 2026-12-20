@@ -1,0 +1,34 @@
+# Changelog
+
+Toate schimbările vizibile pentru utilizatori se notează aici. Formatul urmează [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), iar versiunile urmează [Semantic Versioning](https://semver.org/).
+
+Cât timp versiunea începe cu `0.`, o versiune minoră (de exemplu 0.4.0) poate schimba API-ul sau regulile. Schimbările de acest fel sunt marcate **Incompatibil**.
+
+## [Nelansat]
+
+## [0.3.0] - 2026-12-20
+
+Prima versiune publică. Funcțional, corespunde versiunii 0.3, nepublicate.
+
+### Adăugat
+
+- Istoricul situației, pentru România și pentru fiecare dintre cele 42 de județe (`istoric_situatie`).
+- Versiunile evenimentelor, scrise de un trigger (`evenimente_istoric`), și traseele raportate (`/api/v1/trasee.geojson`).
+- Reconstruirea istoricului dinaintea primei înregistrări, din datele salvate.
+- Pagina `/istoric`: interval, până la 3 județe, banda situației, evenimentele și harta din interval.
+- Situația pe județ în `/api/v1/stare?judete=…`; filtrele `de_la`, `pana_la`, `judete` la `/api/v1/evenimente` și `/api/v1/evenimente.geojson`; `/api/v1/judete`, `/api/v1/judete.geojson`, `/api/v1/istoric`.
+- Variabilele `USER_AGENT` și `JUDETE_GRANITA` în `.env`.
+
+### Schimbat
+
+- User-Agent-ul implicit: `ro-ew/0.3.0 (+https://github.com/iarj/ro-ew)`.
+- `instaleaza.sh` funcționează pe orice server Debian sau Ubuntu și nu mai schimbă fusul orar al sistemului.
+- `compose.yaml` are valori implicite pentru `PORT` (8080) și `TZ` (Europe/Bucharest).
+- Datele de test sunt sintetice.
+
+### Versiuni anterioare
+
+0.1 și 0.2 nu au fost publicate. Pe scurt, 0.2 a adăugat auditul surselor, alertele pe raioane (Tryvoha), Armata Națională a R. Moldova, RSS-ul Poliției de Frontieră, statutul raportării și statistica de calitate a surselor.
+
+[Nelansat]: https://github.com/iarj/ro-ew/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/iarj/ro-ew/releases/tag/v0.3.0

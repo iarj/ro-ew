@@ -1,0 +1,7 @@
+# Cine e cerut automat ca reviewer pentru fiecare parte a repo-ului.
+# Ultima regulă care se potrivește câștigă.
+*                   @iarj
+/app/surse.py       @iarj
+/app/stare.py       @iarj
+/docs/reguli.md     @iarj
+/.github/           @iarj

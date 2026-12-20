@@ -1,0 +1,26 @@
+name: Propunere
+description: O funcție nouă, o schimbare de reguli sau o îmbunătățire.
+labels: ["propunere"]
+body:
+  - type: textarea
+    id: problema
+    attributes:
+      label: Ce problemă rezolvă
+      description: Descrie situația, nu doar soluția.
+    validations:
+      required: true
+  - type: textarea
+    id: solutie
+    attributes:
+      label: Soluția propusă
+  - type: textarea
+    id: alternative
+    attributes:
+      label: Alternative luate în calcul
+  - type: checkboxes
+    id: reguli
+    attributes:
+      label: Impact
+      options:
+        - label: Schimbă regulile (zone, situație, statut, expirare). Vezi docs/reguli.md.
+        - label: Schimbă API-ul sau entitățile MQTT existente.

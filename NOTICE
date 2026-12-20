@@ -1,0 +1,45 @@
+RO Early Warning (ro-ew)
+Copyright 2026 contributorii ro-ew
+
+Codul proiectului este licențiat sub Apache License, Version 2.0 (fișierul LICENSE).
+Fișierele de mai jos NU sunt acoperite de licența proiectului. Fiecare rămâne sub condițiile proprii.
+
+------------------------------------------------------------------------
+Biblioteci incluse
+------------------------------------------------------------------------
+
+app/static/leaflet/
+    Leaflet 1.9.4, https://leafletjs.com
+    (c) 2010-2023 Vladimir Agafonkin, (c) 2010-2011 CloudMade
+    Licență BSD 2-Clause: app/static/leaflet/LICENSE
+
+app/static/vis-timeline/
+    vis-timeline 8.5.6, https://github.com/visjs/vis-timeline
+    Licență Apache-2.0 sau MIT, la alegere:
+    app/static/vis-timeline/LICENSE.Apache-2.0.txt, app/static/vis-timeline/LICENSE.MIT.txt
+
+------------------------------------------------------------------------
+Date geografice incluse
+------------------------------------------------------------------------
+
+app/date/judete.geojson
+    Limitele celor 42 de județe (NUTS nivel 3, versiunea 2024), din setul GISCO NUTS
+    descărcat de la Eurostat: https://ec.europa.eu/eurostat/web/gisco/geodata/statistical-units
+
+    Limite administrative: © EuroGeographics
+
+    Condițiile Eurostat/GISCO pentru acest set de date:
+    - datele nu se folosesc în scopuri comerciale;
+    - sursa se menționează vizibil pe orice publicație tipărită sau electronică
+      care folosește datele (mesajul de mai sus).
+    Pentru uz comercial, condițiile se obțin de la EuroGeographics.
+
+    Licența Apache-2.0 a proiectului nu se aplică acestui fișier.
+
+------------------------------------------------------------------------
+Servicii folosite la rulare (nu sunt incluse în repo)
+------------------------------------------------------------------------
+
+Aplicația citește date de la servicii externe, fiecare cu condițiile lui.
+Lista și condițiile: docs/surse.md. Harta de fundal: © OpenStreetMap contributors,
+https://www.openstreetmap.org/copyright
