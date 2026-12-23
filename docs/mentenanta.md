@@ -32,6 +32,8 @@ Pentru propriile tale schimbări: creezi o ramură, faci commit-uri semnate (`gi
 ### PR-urile Dependabot
 
 - Citește notele de versiune din PR (le include Dependabot).
+- Verificarea `semnaturi` rulează și aici: acceptă semnătura proprie a Dependabot, dar numai în PR-urile deschise de el. Un commit adăugat de altcineva în același PR trebuie semnat normal.
+- Dacă o verificare obligatorie lipsește sau a rămas blocată, comentează `@dependabot rebase` în PR (sau `@dependabot recreate`, dacă ramura e deja la zi cu `main`): Dependabot reface ramura, iar verificările pornesc din nou.
 - Versiunile patch și minor ale bibliotecilor Python vin grupate într-un singur PR; cu testele verzi, se pot accepta.
 - La o versiune majoră, sau la imaginea `python` din `Dockerfile`, citește ce s-a schimbat și pornește aplicația local înainte de merge.
 - PostgreSQL major (17 → 18) e ignorat intenționat: cere migrarea datelor și se planifică separat.
