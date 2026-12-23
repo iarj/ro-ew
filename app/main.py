@@ -202,6 +202,12 @@ async def api_trasee(de_la: datetime | None = None, pana_la: datetime | None = N
          "properties": {"id": r["id"], "titlu": r["titlu"], "puncte": r["puncte"]}} for r in randuri]}
 
 
+@app.get("/api/v1/harta")
+async def api_harta():
+    """Harta de fundal folosită de pagini, din .env."""
+    return {"url": config.HARTA_URL, "atribuire": config.HARTA_ATRIBUIRE}
+
+
 @app.get("/api/v1/granita.geojson")
 async def api_granita():
     """Granița simplificată, pentru hartă."""

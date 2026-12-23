@@ -28,7 +28,7 @@ Aplicația e un singur proces asincron. La pornire (`app/main.py`, `viata`):
 | `app/istoric.py` | înregistrarea perioadelor de stare și reconstruirea istoricului |
 | `app/mqtt.py` | publicarea în Home Assistant prin MQTT Discovery |
 | `app/main.py` | API-ul și paginile web |
-| `app/static/` | harta live (`index.html`, `harta.js`), pagina de istoric, Leaflet și vis-timeline |
+| `app/static/` | harta live (`index.html`, `harta.js`), pagina de istoric, harta de fundal comună (`fundal.js`), Leaflet și vis-timeline |
 
 ## Fluxul datelor
 
