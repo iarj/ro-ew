@@ -10,6 +10,9 @@ Cât timp versiunea începe cu `0.`, o versiune minoră (de exemplu 0.4.0) poate
 
 - Harta de fundal se poate schimba din `.env`, cu `HARTA_URL` și `HARTA_ATRIBUIRE`; implicit rămâne OpenStreetMap. Paginile o citesc din `/api/v1/harta` (#7).
 - Centrul și raza cercului ADS-B se pot schimba din `.env`, cu `ADSB_LAT`, `ADSB_LON` și `ADSB_RAZA_MN`; implicit rămân 140 de mile marine în jurul Deltei Dunării (#8).
+- `COLECTORI_DEZACTIVATI` oprește colectoare din `.env`; implicit rulează toate (#11).
+- Situația `acoperire_redusa`: nu există raportări, dar o sursă critică e dezactivată. Apare în API, pe hartă, în istoric și în Home Assistant, doar dacă ai oprit o sursă critică (#11).
+- `/api/v1/stare` are câmpul `colectori_dezactivati`, iar `/api/v1/colectori`, câmpul `dezactivat` (#11).
 
 ### Schimbat
 

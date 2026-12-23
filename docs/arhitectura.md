@@ -13,7 +13,7 @@ Aplicația e un singur proces asincron. La pornire (`app/main.py`, `viata`):
 
 1. creează schema din `db/schema.sql` și încarcă județele și granița din `app/date/judete.geojson` (`app/db.py`);
 2. completează județele evenimentelor vechi (`app/istoric.py`);
-3. pornește câte o sarcină pentru fiecare colector, una de întreținere la 30 de secunde și una pentru MQTT.
+3. pornește câte o sarcină pentru fiecare colector activ (fără cele din `COLECTORI_DEZACTIVATI`), una de întreținere la 30 de secunde și una pentru MQTT.
 
 ## Module
 
@@ -58,7 +58,7 @@ Fiecare colector:
 | `brut` | răspunsurile originale ale surselor |
 | `evenimente` | un rând pe eveniment: tip, subtip, poziție, zonă, județe, stare, momente, detalii |
 | `eveniment_surse` | sursele fiecărui eveniment, cu link |
-| `colectori` | starea fiecărui colector |
+| `colectori` | starea fiecărui colector și dacă e dezactivat |
 | `evenimente_istoric` | versiunile evenimentelor, scrise de trigger |
 | `istoric_situatie` | perioadele de stare, pentru România și pe județ |
 

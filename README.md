@@ -100,9 +100,18 @@ Totul se configurează în `.env`. După o modificare: `docker compose up -d`.
 | `JUDETE_GRANITA` | cele 8 județe de la granița de est | județele care primesc evenimentele fără poziție |
 | `HARTA_URL`, `HARTA_ATRIBUIRE` | OpenStreetMap | harta de fundal: adresa, cu `{z}`, `{x}` și `{y}`, și atribuirea furnizorului (vezi mai jos) |
 | `ADSB_LAT`, `ADSB_LON`, `ADSB_RAZA_MN` | `45.2`, `28.8`, `140` | cercul în care se caută aeronave militare: centrul în grade și raza în mile marine (1–250) |
+| `COLECTORI_DEZACTIVATI` | gol | colectoare oprite, separate prin virgulă (numele din tabelul [Surse](#surse)); vezi mai jos |
 | `USER_AGENT` | `ro-ew/<versiune> (+https://github.com/iarj/ro-ew)` | cum se prezintă aplicația surselor; recomandat: adaugă un contact |
 
-O valoare greșită la variabilele `HARTA_…` și `ADSB_…` oprește pornirea; motivul apare în `docker compose logs app`.
+O valoare greșită la variabilele `HARTA_…`, `ADSB_…` și `COLECTORI_DEZACTIVATI` oprește pornirea; motivul apare în `docker compose logs app`.
+
+### Oprirea unor surse
+
+`COLECTORI_DEZACTIVATI=adsb_militar,telegram` oprește cele două colectoare la următoarea pornire: nu mai trimit nicio cerere.
+
+- `mapa_obiecte` și `mapa_incalcari_ro` sunt surse critice. Dacă oprești una și nu există raportări, situația devine `acoperire_redusa`, nu `fara_raportari` (vezi [docs/reguli.md](docs/reguli.md#situația-raportată-românia)).
+- Cu `alerte_ua` oprit, harta spune că alertele nu se citesc, iar senzorul din Home Assistant devine `unknown`. Alertele deja active se închid la pornire.
+- Celelalte evenimente deja colectate expiră normal.
 
 ### Altă hartă de fundal
 
@@ -118,6 +127,8 @@ HARTA_ATRIBUIRE='© <a href="https://harta.exemplu.ro/">Exemplu</a>'
 ### Home Assistant
 
 Cu `MQTT_HOST` setat, apar 6 entități `ro_ew_*` sub dispozitivul „RO Early Warning”, prin MQTT Discovery. Folosește un user MQTT dedicat. Dacă serviciul cade, entitățile devin `unavailable`.
+
+O sursă critică oprită din `.env` apare ca `acoperire_redusa` în `sensor.ro_ew_situatie`, iar o sursă căzută, ca `necunoscut`.
 
 Pentru notificări folosește `sensor.ro_ew_situatie` și `binary_sensor.ro_ew_alerta_raioane_granita`. Păstrează în textul notificării mențiunea că sunt raportări neconfirmate. GeoJSON-ul de mai jos se actualizează în HA la 5 minute: e bun pentru hartă, nu pentru alerte.
 
@@ -135,7 +146,7 @@ Documentația interactivă e la `/docs`.
 | `/api/v1/judete`, `/api/v1/judete.geojson` | cele 42 de județe, cu coduri NUTS (de exemplu `RO225` Tulcea) |
 | `/api/v1/harta` | adresa și atribuirea hărții de fundal |
 | `/api/v1/granita.geojson` | granița României |
-| `/api/v1/colectori` | starea fiecărei surse |
+| `/api/v1/colectori` | starea fiecărei surse; `sanatos` e `null` pentru cele dezactivate |
 | `/api/v1/calitate?ore=72` | întârzierea pe sursă și procentul de reușită |
 | `/healthz` | starea serviciului |
 

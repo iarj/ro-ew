@@ -1,7 +1,7 @@
 /* Pagina Istoric. Culorile stărilor sunt aceleași ca pe harta live. */
 :root {
   --s-fara: #2f5d73; --s-regiune: #8a5a00; --s-granita: #b3261e; --s-romania: #7d0d4c;
-  --s-fara-loc: #9c4f86; --s-necunoscut: #59646d;
+  --s-fara-loc: #9c4f86; --s-necunoscut: #59646d; --s-redusa: #5f5596;
 }
 body.istoric { grid-template-columns: 1fr 400px; }
 main { display: grid; grid-template-rows: 1fr auto; min-height: 0; min-width: 0; }
@@ -38,6 +38,7 @@ h1 { font-size: 20px; margin: 4px 0 10px; }
 .vis-item.s-in_romania, .vis-item.s-in_judet { background: var(--s-romania); }
 .vis-item.s-in_romania.judet { background: var(--s-fara-loc); }
 .vis-item.s-necunoscut { background: var(--s-necunoscut); }
+.vis-item.s-acoperire_redusa { background: var(--s-redusa); }
 .vis-item.rec { background-image: repeating-linear-gradient(135deg, rgba(255,255,255,.28) 0 4px, transparent 4px 9px); }
 .vis-item.vis-selected { outline: 2px solid #f2c200; outline-offset: 1px; }
 .vis-timeline { border-color: var(--linie); }

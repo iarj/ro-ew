@@ -45,10 +45,11 @@ async def curatenie():
 
 
 async def colectori():
-    """Un colector e sănătos dacă a reușit în ultimele 3 intervale (minimum 3 minute)."""
+    """Un colector e sănătos dacă a reușit în ultimele 3 intervale (minimum 3 minute); dezactivat = null."""
     return await db.interogare(
-        """SELECT *, coalesce(ultimul_succes > now() - make_interval(secs => greatest(interval_s * 3, 180)), false)
-                  AS sanatos
+        """SELECT *, CASE WHEN NOT dezactivat THEN
+                       coalesce(ultimul_succes > now() - make_interval(secs => greatest(interval_s * 3, 180)), false)
+                  END AS sanatos
            FROM colectori ORDER BY nume""")
 
 
@@ -76,20 +77,21 @@ TIPURI_SITUATIE = ("aerian", "mentiune", "incalcare_ro", "comunicat")
 AVERTISMENT = "Raportări OSINT neconfirmate. Nu înlocuiește RO-Alert; lipsa raportărilor nu înseamnă siguranță."
 # Pe județ: aceleași reguli, cu distanța măsurată până la județ. O intrare în spațiul aerian fără loc
 # („in_romania”) e asociată județelor de la granița de est și trece înaintea obiectelor din regiune.
-SITUATII_JUDET = ["fara_raportari", "necunoscut", "in_regiune", "in_romania", "langa_judet", "in_judet"]
+SITUATII_JUDET = ["fara_raportari", "acoperire_redusa", "necunoscut", "in_regiune", "in_romania", "langa_judet", "in_judet"]
 
 
 def zona_km(km):
     return 0 if km == 0 else 1 if km <= config.ZONA1_KM else 2 if km <= config.ZONA2_KM else None
 
 
-def clasifica(ev, critic, judet=None):
+def clasifica(ev, critic, judet=None, dezactivate=()):
     """Situația pentru evenimentele active la un moment dat. Aceeași funcție servește /api/v1/stare,
     înregistrarea istoricului și reconstruirea perioadei dinainte de 0.3.
 
     ev: rânduri cu tip, subtip, titlu, zona, distanta_km, judete și recent (observat în ultimele 90 de minute).
     critic: sursele critice căzute; None = necunoscut (perioadă reconstruită).
-    judet: None = nivel național (distanța până la graniță), altfel codul NUTS al județului."""
+    judet: None = nivel național (distanța până la graniță), altfel codul NUTS al județului.
+    dezactivate: sursele critice oprite din .env. Fără ele, lipsa raportărilor nu mai înseamnă „fără raportări”."""
     if judet is None:
         aeriene = [(e, e["zona"], e["distanta_km"]) for e in ev
                    if e["tip"] in ("aerian", "mentiune") and e["zona"] is not None]
@@ -119,6 +121,8 @@ def clasifica(ev, critic, judet=None):
             situatie = "in_regiune"
         elif cazute:
             situatie = "necunoscut"
+        elif dezactivate:
+            situatie = "acoperire_redusa"
         else:
             situatie = "fara_raportari"
     elif 0 in zone:
@@ -131,6 +135,8 @@ def clasifica(ev, critic, judet=None):
         situatie = "in_regiune"
     elif cazute:
         situatie = "necunoscut"
+    elif dezactivate:
+        situatie = "acoperire_redusa"
     else:
         situatie = "fara_raportari"
 
@@ -140,6 +146,8 @@ def clasifica(ev, critic, judet=None):
               + [motiv(e, e["distanta_km"]) for e in moldova])[:5]
     if cazute:
         motive.append("surse critice căzute: " + ", ".join(cazute))
+    if dezactivate:
+        motive.append("surse critice dezactivate: " + ", ".join(dezactivate))
     return {"situatie": situatie, "motive": motive, "obiecte_aproape": sum(z <= 1 for z in zone),
             "obiecte_regiune": len(aeriene), "cel_mai_apropiat_km": min((km for _, _, km in aeriene), default=None)}
 
@@ -154,18 +162,22 @@ async def evenimente_active():
 
 
 def surse_critice(col):
-    """(critice căzute, toate căzute). La prima pornire, fără colectori înregistrați, situația e necunoscută."""
-    rau = [k["nume"] for k in col if not k["sanatos"]]
-    return [k["nume"] for k in col if k["critic"] and not k["sanatos"]] or ([] if col else ["pornire"]), rau
+    """(critice căzute, toate căzute, critice dezactivate). Un colector dezactivat nu e căzut.
+    La prima pornire, fără colectori înregistrați, situația e necunoscută."""
+    rau = [k["nume"] for k in col if not k["dezactivat"] and not k["sanatos"]]
+    critice = {k["nume"] for k in col if k["critic"]}
+    return ([n for n in rau if n in critice] or ([] if col else ["pornire"]), rau,
+            [k["nume"] for k in col if k["critic"] and k["dezactivat"]])
 
 
 async def sinteza(judete=None):
     """Ce s-a raportat lângă România. Nu e un scor de amenințare și nici o garanție de siguranță.
     judete: coduri NUTS pentru care se adaugă situația pe județ."""
     col = await colectori()
-    critic, rau = surse_critice(col)
+    critic, rau, critic_oprite = surse_critice(col)
+    oprite = [k["nume"] for k in col if k["dezactivat"]]
     ev = await evenimente_active()
-    n = clasifica(ev, critic)
+    n = clasifica(ev, critic, dezactivate=critic_oprite)
     alerte = [e["detalii"] for e in ev if e["tip"] == "alerta_ua"]
     rezultat = {
         "situatie": n["situatie"], "motive": n["motive"],
@@ -174,9 +186,9 @@ async def sinteza(judete=None):
         "alerte_raioane_granita": sorted({d["loc"] for d in alerte if d["granita"]}),
         "alerte_regiuni": sorted({d["regiune"] for d in alerte}),
         "comunicate_relevante": [e["titlu"] for e in ev if e["tip"] == "comunicat"],
-        "colectori_total": len(col), "colectori_cazuti": rau,
+        "colectori_total": len(col), "colectori_cazuti": rau, "colectori_dezactivati": oprite,
         "avertisment": AVERTISMENT,
     }
     if judete:
-        rezultat["judete"] = {cod: clasifica(ev, critic, cod) for cod in judete}
+        rezultat["judete"] = {cod: clasifica(ev, critic, cod, critic_oprite) for cod in judete}
     return rezultat

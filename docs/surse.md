@@ -23,7 +23,7 @@ Coloana „Verificat” arată când au fost citite ultima dată condițiile pub
 ### Ce înseamnă pentru tine
 
 - **Instalare personală**, în rețeaua ta: setările implicite respectă condițiile de mai sus.
-- **Instanță publică** (oricine o poate deschide): cere o cheie de la MAPA.UA, verifică dacă folosirea adsb.fi rămâne necomercială, folosește un furnizor de tile-uri potrivit pentru trafic public (`HARTA_URL` și `HARTA_ATRIBUIRE` în `.env`) și pune autentificare sau un proxy în fața aplicației.
+- **Instanță publică** (oricine o poate deschide): oprește cu `COLECTORI_DEZACTIVATI` sursele ale căror condiții nu le poți respecta, cere o cheie de la MAPA.UA, verifică dacă folosirea adsb.fi rămâne necomercială, folosește un furnizor de tile-uri potrivit pentru trafic public (`HARTA_URL` și `HARTA_ATRIBUIRE` în `.env`) și pune autentificare sau un proxy în fața aplicației.
 - **Uz comercial**: adsb.fi și datele GISCO nu permit uz comercial fără acord separat; MAPA.UA cere cheie.
 - Setează `USER_AGENT` cu un contact, ca operatorii surselor să te poată anunța dacă ceva nu e în regulă.
 

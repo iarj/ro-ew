@@ -10,10 +10,17 @@ from . import config, stare
 log = logging.getLogger("ro-ew.mqtt")
 BAZA = "ro_ew"
 
+
+def _binar(conditie, colectoare):
+    """ON sau OFF; „None” (în Home Assistant: necunoscut) dacă toate colectoarele care ar da răspunsul sunt oprite."""
+    return (f"{{{{ None if {colectoare} | reject('in', value_json.colectori_dezactivati) | list | count == 0"
+            f" else 'ON' if {conditie} else 'OFF' }}}}")
+
+
 ENTITATI = {
     ("sensor", "situatie"): {
         "name": "Situație raportată", "device_class": "enum",
-        "options": ["fara_raportari", "in_regiune", "langa_granita", "in_romania", "necunoscut"],
+        "options": ["fara_raportari", "in_regiune", "langa_granita", "in_romania", "necunoscut", "acoperire_redusa"],
         "icon": "mdi:map-marker-radius",
         "value_template": "{{ value_json.situatie }}", "json_attributes_topic": f"{BAZA}/stare",
         "json_attributes_template": "{{ {'motive': value_json.motive, 'avertisment': value_json.avertisment} | tojson }}"},
@@ -25,19 +32,20 @@ ENTITATI = {
         "value_template": "{{ value_json.obiecte_regiune }}"},
     ("binary_sensor", "alerta_raioane_granita"): {
         "name": "Alertă în raioane de graniță", "icon": "mdi:bullhorn-variant",
-        "value_template": "{{ 'ON' if value_json.alerte_raioane_granita else 'OFF' }}",
+        "value_template": _binar("value_json.alerte_raioane_granita", ["alerte_ua"]),
         "json_attributes_topic": f"{BAZA}/stare",
         "json_attributes_template": "{{ {'raioane': value_json.alerte_raioane_granita} | tojson }}"},
     ("binary_sensor", "comunicat_oficial"): {
         "name": "Comunicat oficial relevant", "icon": "mdi:bullhorn",
-        "value_template": "{{ 'ON' if value_json.comunicate_relevante else 'OFF' }}",
+        "value_template": _binar("value_json.comunicate_relevante", ["mapn", "igsu", "frontiera", "armata_md"]),
         "json_attributes_topic": f"{BAZA}/stare",
         "json_attributes_template": "{{ {'titluri': value_json.comunicate_relevante} | tojson }}"},
     ("binary_sensor", "colectori"): {
         "name": "Problemă surse", "device_class": "problem", "entity_category": "diagnostic",
         "value_template": "{{ 'ON' if value_json.colectori_cazuti else 'OFF' }}",
         "json_attributes_topic": f"{BAZA}/stare",
-        "json_attributes_template": "{{ {'cazute': value_json.colectori_cazuti} | tojson }}"},
+        "json_attributes_template": "{{ {'cazute': value_json.colectori_cazuti,"
+                                    " 'dezactivate': value_json.colectori_dezactivati} | tojson }}"},
 }
 
 

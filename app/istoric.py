@@ -37,7 +37,7 @@ async def inregistreaza(acum=None):
     global _deschise
     acum = acum or datetime.now(timezone.utc)
     col = await stare.colectori()
-    critic, rau = stare.surse_critice(col)
+    critic, rau, critic_oprite = stare.surse_critice(col)
     ev = await stare.evenimente_active()
     chei = [None] + await coduri_judete()
     async with db.pool.connection() as c:
@@ -46,7 +46,7 @@ async def inregistreaza(acum=None):
                 """SELECT DISTINCT ON (judet) * FROM istoric_situatie ORDER BY judet, inceput DESC""")).fetchall()}
         noi = 0
         for cheie in chei:
-            r = stare.clasifica(ev, critic, cheie)
+            r = stare.clasifica(ev, critic, cheie, critic_oprite)
             d = _deschise.get(cheie)
             schimbat = (d is None or d["situatie"] != r["situatie"] or d["reconstruit"]
                         or acum - d["verificat_la"] > PAUZA

@@ -132,6 +132,17 @@ async def test_colector_cazut_schimba_doar_nivelul_national():
     assert r["colectori_cazuti"] == ["igsu"]
 
 
+async def test_istoricul_noteaza_acoperirea_redusa():
+    t0 = datetime.now(timezone.utc)
+    await istoric.inregistreaza(t0)
+    await db.interogare("UPDATE colectori SET dezactivat = true WHERE nume = 'mapa_obiecte'")
+    n_judete = len(await istoric.coduri_judete())
+    assert await istoric.inregistreaza(t0 + timedelta(seconds=30)) == n_judete + 1, "perioadă nouă, național și pe județe"
+    r, = await db.interogare("SELECT * FROM istoric_situatie WHERE judet IS NULL AND inceput > %s", (t0,))
+    assert r["situatie"] == "acoperire_redusa" and r["colectori_cazuti"] == []
+    assert r["motive"] == ["surse critice dezactivate: mapa_obiecte"]
+
+
 async def test_reconstruire_din_datele_0_2():
     """Simulează o bază 0.2: evenimente și brut din trecut, fără versiuni și fără coloana judete."""
     await colectori.mapa_obiecte(http(un_obiect(minute=1)))
