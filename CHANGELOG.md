@@ -16,6 +16,8 @@ Cât timp versiunea începe cu `0.`, o versiune minoră (de exemplu 0.4.0) poate
 
 ### Schimbat
 
+- Limitele județelor vin de la ANCPI (CC BY 4.0), nu de la GISCO, care nu permitea uz comercial. O instalare existentă le înlocuiește singură la prima pornire. Distanțele se schimbă în medie cu 90 m; lângă pragurile de 30 și 170 km, cam un punct din 1.000 trece în altă zonă. Evenimentele deja salvate nu se recalculează (#9).
+- Numele județelor au ș și ț cu virgulă dedesubt în API, de exemplu „Iași” (#9).
 - PostgreSQL 17 + PostGIS 3.7 (înainte 3.5), atât în `compose.yaml`, cât și în testele din CI.
 - La pornire, aplicația actualizează extensia PostGIS din bază la versiunea din imagine (`postgis_extensions_upgrade()`), deci trecerea de la 3.5 la 3.7 nu cere comenzi manuale. **Fă un backup înainte de actualizare** (vezi README).
 - Dacă imaginea nouă schimbă versiunea colației (aici glibc 2.31 → 2.41), aplicația reconstruiește la pornire indexurile bazei (`REINDEX DATABASE`, apoi `REFRESH COLLATION VERSION`). Pornirea după actualizare durează cu câteva secunde mai mult.

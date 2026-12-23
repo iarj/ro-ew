@@ -38,7 +38,7 @@ let subinterval = null;  // perioada aleasă pe bandă
 
 // --- Hartă ---------------------------------------------------------------------------------------
 const harta = L.map("harta").setView([46.2, 26.8], 7);
-adaugaFundal(harta, 'granițe © EuroGeographics · <a href="https://mapa.ua">MAPA.UA</a>');
+adaugaFundal(harta, 'granițe: <a href="https://open-data-ancpi.hub.arcgis.com/">ANCPI</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.ro">CC BY 4.0</a> · <a href="https://mapa.ua">MAPA.UA</a>');
 let stratJudete = null;
 const stratTrasee = L.layerGroup().addTo(harta);
 const stratEv = L.layerGroup().addTo(harta);

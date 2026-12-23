@@ -231,6 +231,40 @@ async def test_zone():
             assert (r[0], r[2]) == (z, jud), (lat, lon, r)
 
 
+async def test_limitele_judetelor():
+    r, = await db.interogare(
+        """SELECT count(*) AS n, bool_and(ST_IsValid(geom)) AS valide,
+                  sum(ST_Area(geom::geography)) / 1e6 AS km2 FROM judete""")
+    assert r["n"] == 42 and r["valide"] and 238300 < r["km2"] < 238500, "suprafața României: circa 238.400 km²"
+    g, = await db.interogare("SELECT ST_Area(geom::geography) / 1e6 AS km2, ST_NumGeometries(geom) AS parti,"
+                             " ST_NumInteriorRings(ST_GeometryN(geom, 1)) AS goluri FROM granita")
+    assert g["parti"] == 1 and g["goluri"] == 0, "județele vecine se ating, fără goluri între ele"
+    assert abs(g["km2"] - r["km2"]) < 0.1, "județele nu se suprapun"
+
+
+async def test_distante_cunoscute():
+    """Distanțe până la graniță măsurate separat, pe limitele ANCPI simplificate mai fin."""
+    async with db.pool.connection() as c:
+        for nume, lat, lon, km in (("Izmail", 45.35, 28.84, 2.23), ("Reni", 45.457, 28.283, 1.10),
+                                   ("Chilia", 45.455, 29.265, 2.47), ("Vâlcov", 45.40, 29.59, 0.96),
+                                   ("Bolgrad", 45.68, 28.61, 34.17), ("Cernăuți", 48.29, 25.94, 31.39),
+                                   ("Odesa", 46.48, 30.73, 149.99)):
+            masurat = (await db.zona(c, lat, lon))[1]
+            assert abs(masurat - km) <= 0.2, (nume, masurat)
+
+
+async def test_limitele_noi_le_inlocuiesc_pe_cele_din_baza():
+    """O bază din 0.3 are alte limite și nicio amprentă."""
+    await db.interogare("UPDATE granita SET amprenta = NULL, geom = ST_Buffer(geom, 0.1)")
+    await db.interogare("UPDATE judete SET nume = 'vechi'")
+    async with db.pool.connection() as c:
+        assert (await db.zona(c, 45.35, 28.84))[0] == 0, "cu granița veche, lărgită, Izmail e „în țară”"
+        assert await db.incarca_limite(c) is True
+        assert (await db.zona(c, 45.35, 28.84))[0] == 1
+        assert await db.incarca_limite(c) is False, "a doua pornire nu mai schimbă nimic"
+    assert await db.interogare("SELECT 1 FROM judete WHERE nume = 'vechi'") == []
+
+
 async def test_text():
     assert text.locuri_mentionate("Відбій загрози для Ізмаїла") == []
     assert text.locuri_mentionate("БпЛА на Одещину") == [], "regiunea nu e orașul"

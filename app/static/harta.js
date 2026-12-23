@@ -12,7 +12,7 @@ const ora = (t) => new Date(t).toLocaleString("ro-RO", { day: "2-digit", month: 
 function el(tag, text, clasa) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (clasa) e.className = clasa; return e; }
 
 const harta = L.map("harta").setView([45.9, 27.6], 7);
-adaugaFundal(harta, 'granițe © EuroGeographics · <a href="https://mapa.ua">MAPA.UA</a> · <a href="https://adsb.fi">adsb.fi</a>');
+adaugaFundal(harta, 'granițe: <a href="https://open-data-ancpi.hub.arcgis.com/">ANCPI</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.ro">CC BY 4.0</a> · <a href="https://mapa.ua">MAPA.UA</a> · <a href="https://adsb.fi">adsb.fi</a>');
 const strat = L.layerGroup().addTo(harta);
 
 fetch("/api/v1/granita.geojson").then((r) => r.json()).then((g) => {

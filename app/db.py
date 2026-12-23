@@ -36,20 +36,30 @@ async def porneste():
     await reconstruieste_colatia()
     await actualizeaza_postgis()
     async with pool.connection() as c:
-        n = await (await c.execute("SELECT count(*) AS n FROM granita")).fetchone()
-        if n["n"]:
-            await _incarca_nume_judete(c)
-            return
-        fc = json.loads((RADACINA / "app/date/judete.geojson").read_text())
-        for f in fc["features"]:
-            await c.execute(
-                "INSERT INTO judete VALUES (%s, %s, ST_MakeValid(ST_SetSRID(ST_GeomFromGeoJSON(%s), 4326)))"
-                " ON CONFLICT DO NOTHING",
-                (f["properties"]["cod"], f["properties"]["nume"], json.dumps(f["geometry"])),
-            )
-        await c.execute("INSERT INTO granita SELECT 1, ST_Union(geom) FROM judete")
-        log.info("granița încărcată din %d județe", len(fc["features"]))
+        await incarca_limite(c)
         await _incarca_nume_judete(c)
+
+
+async def incarca_limite(c):
+    """Încarcă județele și granița din fișier, la prima pornire sau când versiunea nouă aduce alt fișier.
+    Evenimentele deja salvate își păstrează zona și distanțele: arată ce s-a raportat atunci."""
+    continut = (RADACINA / "app/date/judete.geojson").read_bytes()
+    amprenta = hashlib.sha256(continut).hexdigest()
+    r = await (await c.execute("SELECT amprenta FROM granita")).fetchone()
+    if r and r["amprenta"] == amprenta:
+        return False
+    judete = json.loads(continut)["features"]
+    async with c.transaction():  # totul sau nimic: aplicația nu rămâne fără graniță
+        await c.execute("DELETE FROM granita")
+        await c.execute("DELETE FROM judete")
+        for f in judete:
+            await c.execute(
+                "INSERT INTO judete VALUES (%s, %s, ST_MakeValid(ST_SetSRID(ST_GeomFromGeoJSON(%s), 4326)))",
+                (f["properties"]["cod"], f["properties"]["nume"], json.dumps(f["geometry"])))
+        await c.execute(
+            "INSERT INTO granita (id, geom, amprenta) SELECT 1, ST_Union(geom), %s FROM judete", (amprenta,))
+    log.info("limitele celor %d județe au fost %s", len(judete), "înlocuite cu cele din versiunea nouă" if r else "încărcate")
+    return True
 
 
 async def reconstruieste_colatia():

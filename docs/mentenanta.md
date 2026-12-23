@@ -57,6 +57,14 @@ Pași:
 
 Un tag publicat nu se mută. Dacă ai greșit ceva după publicare, faci o versiune nouă (X.Y.Z+1).
 
+## Cum actualizez limitele județelor
+
+Rar, când ANCPI publică o versiune nouă a localităților:
+
+1. Pornește baza de test din [CONTRIBUTING.md](../CONTRIBUTING.md#teste) și rulează `python unelte/judete.py` cu aceleași variabile `DB_…`. Durează 1–2 minute și rescrie `app/date/judete.geojson`.
+2. Rulează testele: verifică numărul de județe, golurile, suprapunerile și distanțele cunoscute.
+3. Actualizează data versiunii în `NOTICE` și adaugă o linie în CHANGELOG. Instalările existente preiau limitele noi la prima pornire.
+
 ## Cum închid un issue
 
 - **Rezolvat printr-un PR:** scrie în descrierea PR-ului `Rezolvă #12` sau `Closes #12`. La merge, issue-ul se închide singur, cu motivul „completed”.
