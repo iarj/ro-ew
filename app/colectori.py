@@ -380,7 +380,7 @@ async def _comunicate(http, sursa, articole, extrage):
                     titlu=f"{sursa.upper() if sursa == 'igsu' else 'MApN'}: {continut[:180]}",
                     publicat=data, observat=data, expira=expira,
                     stare="activ" if expira > acum() else "expirat", referinta=articole[id_extern],
-                    detalii={"titlu": titlu, "potrivire": potrivire})
+                    detalii={"titlu": titlu, "potrivire": potrivire}, text=continut)
     if erori:
         raise ValueError(f"{len(erori)} din {len(noi)} articole noi necitite: " + "; ".join(erori))
     return len(noi)

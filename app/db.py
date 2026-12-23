@@ -176,14 +176,15 @@ async def salveaza_brut(c, sursa, id_extern, continut, publicat=None, observat=N
 
 async def salveaza_eveniment(c, *, sursa, id_extern, tip, titlu, incredere, observat,
                              subtip=None, lat=None, lon=None, loc=None, publicat=None,
-                             expira=None, stare="activ", detalii=None, referinta="", prima=None):
-    """Inserează sau actualizează un eveniment. Un eveniment corelat rămâne corelat."""
+                             expira=None, stare="activ", detalii=None, referinta="", prima=None, text=None):
+    """Inserează sau actualizează un eveniment. Un eveniment corelat rămâne corelat.
+    text: textul complet, în care se caută județele unui eveniment fără poziție; nu se salvează în eveniment."""
     z = km = judet = judete = None
     if lat is not None and lon is not None:
         z, km, judet, judete = loc or await zona(c, lat, lon)
     elif tip != "aeronava":
         d = detalii or {}
-        judete = judete_fara_pozitie(tip, titlu, d.get("text_original"), d.get("zona"), d.get("titlu"))
+        judete = judete_fara_pozitie(tip, titlu, text, d.get("text_original"), d.get("zona"), d.get("titlu"))
     r = await (await c.execute(
         """INSERT INTO evenimente (cheie, tip, subtip, titlu, stare, incredere, geom, zona, distanta_km,
                                    judet, publicat_la, observat_la, expira_la, detalii, prima_observare, judete)
