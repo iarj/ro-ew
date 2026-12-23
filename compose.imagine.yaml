@@ -1,0 +1,7 @@
+# Opțional: folosește imaginea publicată la release, în loc să construiască una local. Vezi README, „Cu imaginea publicată”.
+# Se combină cu compose.yaml. Cere Docker Compose 2.24 sau mai nou.
+services:
+  app:
+    # Aceeași versiune ca fișierele din acest folder: se schimbă la fiecare release, împreună cu app/config.py.
+    image: ghcr.io/iarj/ro-ew:0.3.0
+    build: !reset null

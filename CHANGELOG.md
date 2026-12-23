@@ -15,9 +15,11 @@ Cât timp versiunea începe cu `0.`, o versiune minoră (de exemplu 0.4.0) poate
 - `/api/v1/stare` are câmpul `colectori_dezactivati`, iar `/api/v1/colectori`, câmpul `dezactivat` (#11).
 - `MQTT_JUDETE`: un senzor de situație în Home Assistant pentru fiecare județ ales; implicit gol (#5).
 - [docs/home-assistant.md](docs/home-assistant.md): exemple de notificări pentru raportări și, separat, pentru căderea surselor (#5).
+- Imagine Docker publicată la fiecare release: `ghcr.io/iarj/ro-ew`, amd64, cu atestare de proveniență. E opțională, prin `compose.imagine.yaml`; implicit imaginea se construiește local, ca până acum (#10).
 
 ### Schimbat
 
+- Imaginea de bază `python:3.13-slim` e fixată prin amprentă, iar imaginea aplicației conține `LICENSE` și `NOTICE` (#10).
 - Limitele județelor vin de la ANCPI (CC BY 4.0), nu de la GISCO, care nu permitea uz comercial. O instalare existentă le înlocuiește singură la prima pornire. Distanțele se schimbă în medie cu 90 m; lângă pragurile de 30 și 170 km, cam un punct din 1.000 trece în altă zonă. Evenimentele deja salvate nu se recalculează (#9).
 - Numele județelor au ș și ț cu virgulă dedesubt în API, de exemplu „Iași” (#9).
 - PostgreSQL 17 + PostGIS 3.7 (înainte 3.5), atât în `compose.yaml`, cât și în testele din CI.

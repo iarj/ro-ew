@@ -35,7 +35,8 @@ Pentru propriile tale schimbări: creezi o ramură, faci commit-uri semnate (`gi
 - Verificarea `semnaturi` rulează și aici: acceptă semnătura proprie a Dependabot, dar numai în PR-urile deschise de el. Un commit adăugat de altcineva în același PR trebuie semnat normal.
 - Dacă o verificare obligatorie lipsește sau a rămas blocată, comentează `@dependabot rebase` în PR (sau `@dependabot recreate`, dacă ramura e deja la zi cu `main`): Dependabot reface ramura, iar verificările pornesc din nou.
 - Versiunile patch și minor ale bibliotecilor Python vin grupate într-un singur PR; cu testele verzi, se pot accepta.
-- La o versiune majoră, sau la imaginea `python` din `Dockerfile`, citește ce s-a schimbat și pornește aplicația local înainte de merge.
+- **Imaginea `python` din `Dockerfile`** e fixată prin amprentă (`@sha256:…`). Când se schimbă doar amprenta, e aceeași versiune de Python, reconstruită cu actualizări de securitate: cu verificările verzi, se acceptă. Imaginea publicată se schimbă abia la următorul release; dacă actualizarea repară o problemă gravă, fă un release PATCH.
+- La o versiune majoră, sau când se schimbă versiunea de Python (3.13 → 3.14), citește ce s-a schimbat și pornește aplicația local înainte de merge.
 - PostgreSQL major (17 → 18) e ignorat intenționat: cere migrarea datelor și se planifică separat.
 
 ## Cum fac un release
@@ -48,12 +49,13 @@ Versiunile urmează [SemVer](https://semver.org/): `MAJOR.MINOR.PATCH`. Cât tim
 Pași:
 
 1. Deschide un PR „Versiunea X.Y.Z” care:
-   - schimbă `VERSIUNE` în `app/config.py`;
+   - schimbă `VERSIUNE` în `app/config.py` și versiunea imaginii în `compose.imagine.yaml`;
    - mută conținutul din `## [Nelansat]` într-o secțiune nouă `## [X.Y.Z] - AAAA-LL-ZZ` în `CHANGELOG.md` și actualizează linkurile de la final.
 2. Merge, după ce testele trec.
 3. Pe GitHub: **Releases** → **Draft a new release** → **Choose a tag** → scrii `vX.Y.Z` → **Create new tag on publish**, ținta `main`. Titlul: `ro-ew X.Y.Z`. La descriere, apasă **Generate release notes** sau copiază secțiunea din CHANGELOG. **Publish release**.
-4. Workflow-ul `release.yml` pornește la tag: verifică că versiunea din cod și CHANGELOG corespund tag-ului, apoi atașează `ro-ew-X.Y.Z.tar.gz` și `SHA256SUMS`. Urmărește-l în tab-ul **Actions**. Dacă pică (de exemplu versiunea nu corespunde), șterge release-ul și tag-ul, corectează printr-un PR și reia.
-5. Închide milestone-ul versiunii (**Issues** → **Milestones** → **Close**) și creează-l pe următorul.
+4. Workflow-ul `release.yml` pornește la tag: verifică că versiunea din cod și CHANGELOG corespund tag-ului, apoi atașează `ro-ew-X.Y.Z.tar.gz` și `SHA256SUMS`. Al doilea job, `imagine`, publică `ghcr.io/iarj/ro-ew` cu etichetele `X.Y.Z`, `X.Y` și `latest` și o atestare de proveniență. Dacă pică doar el, release-ul rămâne bun: reia jobul cu **Re-run failed jobs**. Urmărește-l în tab-ul **Actions**. Dacă pică (de exemplu versiunea nu corespunde), șterge release-ul și tag-ul, corectează printr-un PR și reia.
+5. **Doar la prima imagine publicată:** GitHub creează pachetul privat. Deschide pachetul `ro-ew` (profilul tău → **Packages**), apoi **Package settings** → **Danger Zone** → **Change visibility** → **Public**. Un pachet făcut public nu mai poate deveni privat.
+6. Închide milestone-ul versiunii (**Issues** → **Milestones** → **Close**) și creează-l pe următorul.
 
 Un tag publicat nu se mută. Dacă ai greșit ceva după publicare, faci o versiune nouă (X.Y.Z+1).
 

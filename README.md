@@ -58,6 +58,22 @@ Deschide `http://<adresa-serverului>:8080/`. Primul start durează un minut: se 
 
 Verificare: `docker compose ps` arată `app` și `db` ca `healthy`, iar `/api/v1/colectori` arată starea fiecărei surse.
 
+### Cu imaginea publicată
+
+De la versiunea 0.4.0, fiecare release are și o imagine gata construită, `ghcr.io/iarj/ro-ew`, pentru procesoare amd64. Pornirea e mai rapidă, iar restul rămâne la fel. Adaugă în `.env`:
+
+```sh
+COMPOSE_FILE=compose.yaml:compose.imagine.yaml
+```
+
+Apoi folosește comenzile obișnuite, fără `--build`: `docker compose up -d`. Versiunea imaginii e cea din folderul descărcat, deci actualizarea se face la fel: iei fișierele versiunii noi și pornești din nou. Cere Docker Compose 2.24 sau mai nou.
+
+Imaginea are o atestare GitHub, care arată că a fost construită de workflow-ul acestui repo, din commit-ul versiunii. O verifici cu [GitHub CLI](https://cli.github.com/):
+
+```sh
+gh attestation verify oci://ghcr.io/iarj/ro-ew:0.4.0 --repo iarj/ro-ew
+```
+
 ### Pe un server Debian sau Ubuntu
 
 `instaleaza.sh` instalează Docker din depozitul oficial (verifică amprenta cheii), copiază aplicația în `/opt/ro-ew`, generează `.env` cu o parolă aleatoare și pornește containerele:
