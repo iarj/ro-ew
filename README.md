@@ -19,7 +19,7 @@ Stare: versiunea 0.3.0. Proiect personal, întreținut în timpul liber. Vezi [C
 
 - Nu prezice traiectorii și nu estimează pericolul. „Raportată spre X” e afirmația sursei.
 - Nu confirmă nimic: arată ce au raportat sursele și cât de independente sunt între ele.
-- Nu trimite notificări. Le poți face în Home Assistant din entitățile MQTT.
+- Nu trimite singură notificări. Le faci în Home Assistant, cu exemplele din [docs/home-assistant.md](docs/home-assistant.md).
 - Nu are autentificare. E făcută pentru rețeaua locală, nu pentru expunere pe internet.
 - Nu citește NAVTEX, Transelectrica/ENTSO-E, DSU, DIMAP sau zonele restricționate ROMATSA.
 
@@ -93,6 +93,7 @@ Totul se configurează în `.env`. După o modificare: `docker compose up -d`.
 | `TZ` | `Europe/Bucharest` | fusul orar al containerelor |
 | `ALERTS_IN_UA_TOKEN` | gol | token alerts.in.ua; gol = alertele vin de la Tryvoha |
 | `MQTT_HOST`, `MQTT_PORT`, `MQTT_USER`, `MQTT_PAROLA` | gol, `1883` | broker MQTT; gol = publicarea MQTT e oprită |
+| `MQTT_JUDETE` | gol | județele cu senzor propriu în Home Assistant, coduri NUTS separate prin virgulă |
 | `ZONA1_KM`, `ZONA2_KM` | `30`, `170` | pragurile zonelor față de graniță |
 | `TTL_AERIAN_MIN` | `45` | după câte minute fără raportare iese un obiect aerian |
 | `SEISM_MAG_MIN` | `3.0` | magnitudinea minimă a seismelor |
@@ -103,7 +104,7 @@ Totul se configurează în `.env`. După o modificare: `docker compose up -d`.
 | `COLECTORI_DEZACTIVATI` | gol | colectoare oprite, separate prin virgulă (numele din tabelul [Surse](#surse)); vezi mai jos |
 | `USER_AGENT` | `ro-ew/<versiune> (+https://github.com/iarj/ro-ew)` | cum se prezintă aplicația surselor; recomandat: adaugă un contact |
 
-O valoare greșită la variabilele `HARTA_…`, `ADSB_…` și `COLECTORI_DEZACTIVATI` oprește pornirea; motivul apare în `docker compose logs app`.
+O valoare greșită la variabilele `HARTA_…`, `ADSB_…`, `COLECTORI_DEZACTIVATI` și `MQTT_JUDETE` oprește pornirea; motivul apare în `docker compose logs app`.
 
 ### Oprirea unor surse
 
@@ -126,11 +127,9 @@ HARTA_ATRIBUIRE='© <a href="https://harta.exemplu.ro/">Exemplu</a>'
 
 ### Home Assistant
 
-Cu `MQTT_HOST` setat, apar 6 entități `ro_ew_*` sub dispozitivul „RO Early Warning”, prin MQTT Discovery. Folosește un user MQTT dedicat. Dacă serviciul cade, entitățile devin `unavailable`.
+Cu `MQTT_HOST` setat, apar 6 entități `ro_ew_*` sub dispozitivul „RO Early Warning”, prin MQTT Discovery. `MQTT_JUDETE=RO225` adaugă un senzor de situație pentru județul ales. Dacă serviciul cade, entitățile devin `unavailable`.
 
-O sursă critică oprită din `.env` apare ca `acoperire_redusa` în `sensor.ro_ew_situatie`, iar o sursă căzută, ca `necunoscut`.
-
-Pentru notificări folosește `sensor.ro_ew_situatie` și `binary_sensor.ro_ew_alerta_raioane_granita`. Păstrează în textul notificării mențiunea că sunt raportări neconfirmate. GeoJSON-ul de mai jos se actualizează în HA la 5 minute: e bun pentru hartă, nu pentru alerte.
+Notificările se fac în Home Assistant. [docs/home-assistant.md](docs/home-assistant.md) are exemple gata de copiat: când apare o raportare lângă sau în România și, separat, când sursele nu mai răspund. GeoJSON-ul de mai jos se actualizează în HA la 5 minute: e bun pentru hartă, nu pentru alerte.
 
 ## API
 
@@ -154,6 +153,7 @@ Documentația interactivă e la `/docs`.
 
 - [docs/reguli.md](docs/reguli.md): zonele, situația, statutul, corelarea, istoricul pe județe.
 - [docs/arhitectura.md](docs/arhitectura.md): componente, baza de date, fluxul datelor.
+- [docs/home-assistant.md](docs/home-assistant.md): senzorii MQTT și exemple de notificări.
 - [docs/surse.md](docs/surse.md): condițiile fiecărei surse și cum se auditează o sursă nouă.
 - [CONTRIBUTING.md](CONTRIBUTING.md): cum rulezi testele și cum propui o modificare sau o sursă nouă.
 - [SECURITY.md](SECURITY.md): cum raportezi o problemă de securitate.

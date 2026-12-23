@@ -2,10 +2,11 @@
 import asyncio
 import json
 import logging
+import re
 
 import aiomqtt
 
-from . import config, stare
+from . import config, db, stare
 
 log = logging.getLogger("ro-ew.mqtt")
 BAZA = "ro_ew"
@@ -49,6 +50,30 @@ ENTITATI = {
 }
 
 
+def judete_alese(coduri):
+    """{cod: nume} pentru MQTT_JUDETE. Un cod greșit oprește pornirea: altfel senzorul ar lipsi fără explicație."""
+    cunoscute = {f["properties"]["cod"]: f["properties"]["nume"]
+                 for f in json.loads((db.RADACINA / "app/date/judete.geojson").read_text())["features"]}
+    if gresite := [c for c in coduri if c not in cunoscute]:
+        raise config.EroareConfigurare("MQTT_JUDETE", f"conține „{gresite[0]}”, care nu e codul NUTS al unui județ."
+                                       " Coduri valide: " + ", ".join(f"{c} ({n})" for c, n in sorted(cunoscute.items())))
+    return {c: cunoscute[c] for c in coduri}, sorted(set(cunoscute) - set(coduri))
+
+
+JUDETE, JUDETE_NEALESE = judete_alese(config.MQTT_JUDETE)
+
+
+def entitate_judet(cod, nume):
+    """Senzorul de situație al unui județ. Numele entității e lizibil; unique_id folosește codul."""
+    ales = f"value_json.judete['{cod}']"
+    scurt = re.sub(r"[^a-z]+", "_", nume.translate(db._FARA_DIACRITICE).lower())
+    return f"situatie_{cod.lower()}", {
+        "name": f"Situație raportată, {nume}", "device_class": "enum", "options": stare.SITUATII_JUDET,
+        "icon": "mdi:map-marker-radius", "default_entity_id": f"sensor.{BAZA}_situatie_{scurt}",
+        "value_template": f"{{{{ {ales}.situatie }}}}", "json_attributes_topic": f"{BAZA}/stare",
+        "json_attributes_template": f"{{{{ {{'motive': {ales}.motive, 'avertisment': value_json.avertisment}} | tojson }}}}"}
+
+
 # Entități din 0.1, redenumite. Un mesaj gol le scoate din Home Assistant.
 VECHI = [("sensor", "nivel"), ("sensor", "obiecte_proximitate"), ("binary_sensor", "alerta_odesa"),
          ("binary_sensor", "alerta_cernauti")]
@@ -57,7 +82,10 @@ VECHI = [("sensor", "nivel"), ("sensor", "obiecte_proximitate"), ("binary_sensor
 async def _descoperire(client):
     for platforma, nume in VECHI:
         await client.publish(f"homeassistant/{platforma}/{BAZA}/{nume}/config", payload="", qos=1, retain=True)
-    for (platforma, nume), extra in ENTITATI.items():
+    for cod in JUDETE_NEALESE:  # și cele alese la o pornire anterioară, scoase între timp din MQTT_JUDETE
+        await client.publish(f"homeassistant/sensor/{BAZA}/situatie_{cod.lower()}/config", payload="", qos=1, retain=True)
+    pe_judete = {("sensor", nume): extra for nume, extra in (entitate_judet(c, n) for c, n in JUDETE.items())}
+    for (platforma, nume), extra in {**ENTITATI, **pe_judete}.items():
         await client.publish(
             f"homeassistant/{platforma}/{BAZA}/{nume}/config", qos=1, retain=True, payload=json.dumps({
                 "unique_id": f"{BAZA}_{nume}", "default_entity_id": f"{platforma}.{BAZA}_{nume}",
@@ -82,7 +110,7 @@ async def ruleaza():
                 log.info("conectat la MQTT %s", config.MQTT_HOST)
                 while True:
                     await client.publish(f"{BAZA}/stare", qos=1, payload=json.dumps(
-                        await stare.sinteza(), ensure_ascii=False, default=str))
+                        await stare.sinteza(list(JUDETE)), ensure_ascii=False, default=str))
                     await asyncio.sleep(15)
         except asyncio.CancelledError:
             raise
