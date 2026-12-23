@@ -12,7 +12,7 @@ from zoneinfo import ZoneInfo
 import httpx
 from selectolax.lexbor import LexborHTMLParser as HTMLParser
 
-from . import config, db, text
+from . import config, db, observare, text
 
 log = logging.getLogger("ro-ew.colectori")
 UTC = timezone.utc
@@ -445,6 +445,11 @@ async def frontiera(http):
     return len(stiri)
 
 
+async def dimap(http):
+    """DIMAP, doar în observare (#3). Operatorul a indicat adresa și acceptă o citire la 5 secunde; noi citim la 60."""
+    return await observare.dimap((await ia(http, "https://api.dimap.live/api/polling")).json())
+
+
 # --- Rulare -------------------------------------------------------------------------------------
 
 # nume: (funcție, interval în secunde, critic pentru situație)
@@ -461,6 +466,20 @@ COLECTORI = {
     "frontiera": (frontiera, 600, False),
     "armata_md": (armata_md, 120, False),
 }
+
+
+# Surse în observare, oprite implicit; se pornesc din SURSE_OBSERVARE. Nu pot fi critice.
+OBSERVARE = {"dimap": (dimap, 60, False)}
+
+
+def valideaza_observare(nume):
+    if gresite := [n for n in nume if n not in OBSERVARE]:
+        raise config.EroareConfigurare(
+            "SURSE_OBSERVARE", f"conține „{gresite[0]}”, care nu e o sursă în observare. Nume valide: {', '.join(OBSERVARE)}")
+    return frozenset(nume)
+
+
+IN_OBSERVARE = valideaza_observare(config.SURSE_OBSERVARE)
 
 
 def valideaza_dezactivati(nume):
@@ -481,17 +500,24 @@ async def pregateste():
             """INSERT INTO colectori (nume, interval_s, critic, dezactivat) VALUES (%s, %s, %s, %s)
                ON CONFLICT (nume) DO UPDATE SET interval_s = EXCLUDED.interval_s, critic = EXCLUDED.critic,
                    dezactivat = EXCLUDED.dezactivat""", (nume, interval, critic, nume in DEZACTIVATI))
+    # O sursă scoasă din observare nu lasă în urmă un colector care pare căzut. Datele ei rămân.
+    await db.interogare("DELETE FROM colectori WHERE observare AND nume <> ALL(%s)", (list(IN_OBSERVARE),))
+    for nume in sorted(IN_OBSERVARE):
+        await db.interogare(
+            """INSERT INTO colectori (nume, interval_s, observare) VALUES (%s, %s, true)
+               ON CONFLICT (nume) DO UPDATE SET interval_s = EXCLUDED.interval_s, observare = true""",
+            (nume, OBSERVARE[nume][1]))
     if DEZACTIVATI:
         log.warning("colectoare dezactivate din .env: %s", ", ".join(sorted(DEZACTIVATI)))
     if "alerte_ua" in DEZACTIVATI:
         # O alertă nu expiră singură: o închide colectorul când dispare de la sursă. Fără el ar rămâne activă.
         await db.interogare("UPDATE evenimente SET stare = 'inchis', actualizat_la = now()"
                             " WHERE tip = 'alerta_ua' AND stare = 'activ'")
-    return [n for n in COLECTORI if n not in DEZACTIVATI]
+    return [n for n in COLECTORI if n not in DEZACTIVATI] + sorted(IN_OBSERVARE)
 
 
 async def ruleaza(nume, http):
-    functie, interval, _ = COLECTORI[nume]
+    functie, interval, _ = COLECTORI.get(nume) or OBSERVARE[nume]
     esecuri = 0
     while True:
         asteapta, start = interval, time.monotonic()

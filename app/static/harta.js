@@ -64,7 +64,7 @@ async function actualizeaza() {
     });
     $("lista").replaceChildren(...(randuri.length ? randuri : [el("li", "Niciun eveniment activ")]));
     $("surse").replaceChildren(...col.map((c) => {
-      const li = el("li"); li.append(el("span", c.nume), c.dezactivat ? el("span", "dezactivată", "oprit")
+      const li = el("li"); li.append(el("span", c.nume + (c.observare ? " (doar observare)" : "")), c.dezactivat ? el("span", "dezactivată", "oprit")
         : el("span", c.sanatos ? ora(c.ultimul_succes) : "căzută", c.sanatos ? "" : "cazut"));
       if (c.eroare && !c.dezactivat) li.title = c.eroare; return li;
     }));

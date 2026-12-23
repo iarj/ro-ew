@@ -9,7 +9,7 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import colectori, config, db, istoric, mqtt, stare
+from . import colectori, config, db, istoric, mqtt, observare, stare
 from .surse import evalueaza
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -25,6 +25,7 @@ async def _intretinere():
             await stare.intretinere()
             if tura % 2880 == 0:  # la pornire și apoi zilnic
                 await stare.curatenie()
+                await observare.curatenie()
         except Exception:
             log.exception("întreținere")
         try:
@@ -201,6 +202,14 @@ async def api_trasee(de_la: datetime | None = None, pana_la: datetime | None = N
     return {"type": "FeatureCollection", "features": [
         {"type": "Feature", "id": str(r["id"]), "geometry": r["g"],
          "properties": {"id": r["id"], "titlu": r["titlu"], "puncte": r["puncte"]}} for r in randuri]}
+
+
+@app.get("/api/v1/observare/{sursa}")
+async def api_observare(sursa: str, ore: int = Query(24, ge=1, le=24 * 31)):
+    """Ce a raportat o sursă în observare, comparat cu MAPA.UA. Nu face parte din situație."""
+    if sursa not in colectori.OBSERVARE:
+        raise HTTPException(404, f"nu e o sursă în observare; valide: {', '.join(colectori.OBSERVARE)}")
+    return {"pornita": sursa in colectori.IN_OBSERVARE, **await observare.compara(sursa, ore)}
 
 
 @app.get("/api/v1/harta")

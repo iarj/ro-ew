@@ -21,7 +21,7 @@ Stare: versiunea 0.3.0. Proiect personal, întreținut în timpul liber. Vezi [C
 - Nu confirmă nimic: arată ce au raportat sursele și cât de independente sunt între ele.
 - Nu trimite singură notificări. Le faci în Home Assistant, cu exemplele din [docs/home-assistant.md](docs/home-assistant.md).
 - Nu are autentificare. E făcută pentru rețeaua locală, nu pentru expunere pe internet.
-- Nu citește NAVTEX, Transelectrica/ENTSO-E, DSU, DIMAP sau zonele restricționate ROMATSA.
+- Nu citește NAVTEX, Transelectrica/ENTSO-E, DSU sau zonele restricționate ROMATSA.
 
 ## Surse
 
@@ -37,6 +37,7 @@ Stare: versiunea 0.3.0. Proiect personal, întreținut în timpul liber. Vezi [C
 | `emsc` | [EMSC](https://www.seismicportal.eu/) | 120 s | |
 | `mapn`, `igsu` | site-urile oficiale | 300 s | pagini publice |
 | `frontiera` | RSS-ul Poliției de Frontieră | 600 s | RSS public |
+| `dimap` | [DIMAP](https://dimap.live/), **oprit implicit, doar în observare** ([detalii](#surse-în-observare)) | 60 s | cu acordul operatorului, fără termeni publicați |
 
 Harta de fundal vine implicit de la `tile.openstreetmap.org` (se schimbă cu `HARTA_URL`) și se supune [politicii de utilizare OSM](https://operations.osmfoundation.org/policies/tiles/). Limitele județelor: ANCPI, CC BY 4.0, prelucrate (vezi [NOTICE](NOTICE)).
 
@@ -118,9 +119,10 @@ Totul se configurează în `.env`. După o modificare: `docker compose up -d`.
 | `HARTA_URL`, `HARTA_ATRIBUIRE` | OpenStreetMap | harta de fundal: adresa, cu `{z}`, `{x}` și `{y}`, și atribuirea furnizorului (vezi mai jos) |
 | `ADSB_LAT`, `ADSB_LON`, `ADSB_RAZA_MN` | `45.2`, `28.8`, `140` | cercul în care se caută aeronave militare: centrul în grade și raza în mile marine (1–250) |
 | `COLECTORI_DEZACTIVATI` | gol | colectoare oprite, separate prin virgulă (numele din tabelul [Surse](#surse)); vezi mai jos |
+| `SURSE_OBSERVARE` | gol | surse care se salvează și se compară, fără efect asupra situației; valoare posibilă: `dimap` (vezi mai jos) |
 | `USER_AGENT` | `ro-ew/<versiune> (+https://github.com/iarj/ro-ew)` | cum se prezintă aplicația surselor; recomandat: adaugă un contact |
 
-O valoare greșită la variabilele `HARTA_…`, `ADSB_…`, `COLECTORI_DEZACTIVATI` și `MQTT_JUDETE` oprește pornirea; motivul apare în `docker compose logs app`.
+O valoare greșită la variabilele `HARTA_…`, `ADSB_…`, `COLECTORI_DEZACTIVATI`, `SURSE_OBSERVARE` și `MQTT_JUDETE` oprește pornirea; motivul apare în `docker compose logs app`.
 
 ### Oprirea unor surse
 
@@ -129,6 +131,21 @@ O valoare greșită la variabilele `HARTA_…`, `ADSB_…`, `COLECTORI_DEZACTIVA
 - `mapa_obiecte` și `mapa_incalcari_ro` sunt surse critice. Dacă oprești una și nu există raportări, situația devine `acoperire_redusa`, nu `fara_raportari` (vezi [docs/reguli.md](docs/reguli.md#situația-raportată-românia)).
 - Cu `alerte_ua` oprit, harta spune că alertele nu se citesc, iar senzorul din Home Assistant devine `unknown`. Alertele deja active se închid la pornire.
 - Celelalte evenimente deja colectate expiră normal.
+
+### Surse în observare
+
+`SURSE_OBSERVARE=dimap` pornește citirea DIMAP, o dată pe minut. Țintele aflate la sub 170 km de România se salvează separat, 180 de zile, și se compară cu MAPA.UA. **Nu apar pe hartă și nu schimbă situația, istoricul sau senzorii din Home Assistant**, nici când sursa cade.
+
+Comparația e la `/api/v1/observare/dimap?ore=24`:
+
+| Câmp | Ce arată |
+|---|---|
+| `tinte`, `tinte_si_la_mapa_ua` | câte ținte a avut DIMAP și câte au avut un obiect MAPA.UA la sub 40 km și 20 de minute |
+| `obiecte_mapa_ua`, `obiecte_mapa_ua_si_la_sursa` | invers, de la pornirea observării |
+| `lista[].in_romania` | DIMAP a pus ținta în România. Nu e o confirmare: operatorul a mutat în trecut ținte în puncte aleatorii |
+| `lista[].salt_max_km` | cea mai mare distanță dintre două poziții succesive; o valoare mare sugerează o poziție mutată |
+
+De ce e doar în observare: [docs/surse.md](docs/surse.md#dimap-în-observare).
 
 ### Altă hartă de fundal
 
@@ -162,6 +179,7 @@ Documentația interactivă e la `/docs`.
 | `/api/v1/harta` | adresa și atribuirea hărții de fundal |
 | `/api/v1/granita.geojson` | granița României |
 | `/api/v1/colectori` | starea fiecărei surse; `sanatos` e `null` pentru cele dezactivate |
+| `/api/v1/observare/dimap?ore=24` | ce a raportat o sursă în observare, comparat cu MAPA.UA; nu face parte din situație |
 | `/api/v1/calitate?ore=72` | întârzierea pe sursă și procentul de reușită |
 | `/healthz` | starea serviciului |
 
