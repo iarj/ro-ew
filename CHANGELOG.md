@@ -6,6 +6,12 @@ Cât timp versiunea începe cu `0.`, o versiune minoră (de exemplu 0.4.0) poate
 
 ## [Nelansat]
 
+## [0.4.0] - 2026-12-23
+
+**La actualizare:** fă întâi un backup al bazei (vezi README). Prima pornire durează ceva mai mult: se actualizează PostGIS, se refac indexurile și se înlocuiesc limitele județelor. Setările din `.env` rămân valabile; toate variabilele noi sunt opționale.
+
+**Limită cunoscută:** țintele detectate doar de radarele militare, de exemplu deasupra Mării Negre, pot lipsi din sursele aplicației (#26).
+
 ### Adăugat
 
 - Harta de fundal se poate schimba din `.env`, cu `HARTA_URL` și `HARTA_ATRIBUIRE`; implicit rămâne OpenStreetMap. Paginile o citesc din `/api/v1/harta` (#7).
@@ -24,7 +30,7 @@ Cât timp versiunea începe cu `0.`, o versiune minoră (de exemplu 0.4.0) poate
 
 - Imaginea de bază `python:3.13-slim` e fixată prin amprentă, iar imaginea aplicației conține `LICENSE` și `NOTICE` (#10).
 - Limitele județelor vin de la ANCPI (CC BY 4.0), nu de la GISCO, care nu permitea uz comercial. O instalare existentă le înlocuiește singură la prima pornire. Distanțele se schimbă în medie cu 90 m; lângă pragurile de 30 și 170 km, cam un punct din 1.000 trece în altă zonă. Evenimentele deja salvate nu se recalculează (#9).
-- Numele județelor au ș și ț cu virgulă dedesubt în API, de exemplu „Iași” (#9).
+- **Incompatibil**, doar dacă un program al tău compară numele județelor: în API au acum ș și ț cu virgulă dedesubt, de exemplu „Iași”. Codurile NUTS nu s-au schimbat (#9).
 - PostgreSQL 17 + PostGIS 3.7 (înainte 3.5), atât în `compose.yaml`, cât și în testele din CI.
 - La pornire, aplicația actualizează extensia PostGIS din bază la versiunea din imagine (`postgis_extensions_upgrade()`), deci trecerea de la 3.5 la 3.7 nu cere comenzi manuale. **Fă un backup înainte de actualizare** (vezi README).
 - Dacă imaginea nouă schimbă versiunea colației (aici glibc 2.31 → 2.41), aplicația reconstruiește la pornire indexurile bazei (`REINDEX DATABASE`, apoi `REFRESH COLLATION VERSION`). Pornirea după actualizare durează cu câteva secunde mai mult.
@@ -59,5 +65,6 @@ Prima versiune publică. Funcțional, corespunde versiunii 0.3, nepublicate.
 
 0.1 și 0.2 nu au fost publicate. Pe scurt, 0.2 a adăugat auditul surselor, alertele pe raioane (Tryvoha), Armata Națională a R. Moldova, RSS-ul Poliției de Frontieră, statutul raportării și statistica de calitate a surselor.
 
-[Nelansat]: https://github.com/iarj/ro-ew/compare/v0.3.0...HEAD
+[Nelansat]: https://github.com/iarj/ro-ew/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/iarj/ro-ew/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/iarj/ro-ew/releases/tag/v0.3.0

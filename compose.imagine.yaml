@@ -3,5 +3,5 @@
 services:
   app:
     # Aceeași versiune ca fișierele din acest folder: se schimbă la fiecare release, împreună cu app/config.py.
-    image: ghcr.io/iarj/ro-ew:0.3.0
+    image: ghcr.io/iarj/ro-ew:0.4.0
     build: !reset null

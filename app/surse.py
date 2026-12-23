@@ -7,7 +7,7 @@ deci un obiect MAPA.UA și un mesaj Telegram despre el numără o singură origi
 SURSE = {
     "mapa_ua": ("MAPA.UA", "agregator", "telegram-ua"),
     "mapa_ua_tari": ("MAPA.UA, pe țări", "agregator", "telegram-ua"),
-    "dimap": ("DIMAP, doar în observare", "agregator", "telegram-ua"),  # presupusă; vezi docs/surse.md
+    "dimap": ("DIMAP, doar în observare", "agregator", "telegram-ua"),  # și observatori, fără să se vadă pe țintă; vezi docs/surse.md
     "telegram_kpszsu": ("Forțele Aeriene UA", "oficial_ua", "telegram-ua"),
     "tryvoha": ("Tryvoha", "agregator", "alerte-ua"),
     "alerts_in_ua": ("alerts.in.ua", "agregator", "alerte-ua"),

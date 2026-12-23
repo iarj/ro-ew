@@ -13,7 +13,7 @@ body:
     attributes:
       label: Versiunea
       description: Din `/docs` (titlul paginii) sau din `app/config.py`.
-      placeholder: 0.3.0
+      placeholder: 0.4.0
     validations:
       required: true
   - type: textarea
