@@ -1,4 +1,5 @@
-# La push-ul unui tag vX.Y.Z: arhivă din tag, SHA256SUMS și un release cu notele din CHANGELOG.md.
+# La push-ul unui tag vX.Y.Z: arhivă din tag, SHA256SUMS și un release cu notele din CHANGELOG.md, apoi
+# imaginea Docker ghcr.io/iarj/ro-ew, cu atestare de proveniență.
 # Vezi docs/mentenanta.md, „Cum fac un release”.
 name: Release
 
@@ -6,11 +7,12 @@ on:
   push:
     tags: ["v[0-9]+.[0-9]+.[0-9]+"]
 
-permissions:
-  contents: write
+permissions: {}  # fiecare job primește doar ce îi trebuie
 
 jobs:
   release:
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -20,6 +22,7 @@ jobs:
           v="${GITHUB_REF_NAME#v}"
           grep -q "^VERSIUNE = \"$v\"" app/config.py || { echo "::error::app/config.py nu are VERSIUNE = \"$v\""; exit 1; }
           grep -q "^## \[$v\]" CHANGELOG.md || { echo "::error::CHANGELOG.md nu are secțiunea [$v]"; exit 1; }
+          grep -q "image: ghcr.io/iarj/ro-ew:$v\$" compose.imagine.yaml || { echo "::error::compose.imagine.yaml nu are versiunea $v"; exit 1; }
       - name: Arhivă și sume de control
         run: |
           v="${GITHUB_REF_NAME#v}"
@@ -38,3 +41,47 @@ jobs:
             gh release create "$GITHUB_REF_NAME" "ro-ew-$v.tar.gz" SHA256SUMS \
               --title "ro-ew $v" --notes-file note.md --verify-tag
           fi
+
+  imagine:
+    # Separat de release: dacă pică, arhiva e deja publicată, iar jobul se poate relua singur.
+    needs: release
+    permissions:
+      contents: read
+      packages: write      # publicarea în ghcr.io
+      id-token: write      # identitatea workflow-ului, pentru atestare
+      attestations: write  # salvarea atestării
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      IMAGINE: ghcr.io/iarj/ro-ew
+    steps:
+      - uses: actions/checkout@v7
+      - name: Construiește și verifică imaginea
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          # Doar amd64: imaginea postgis/postgis folosită în compose.yaml nu are altă arhitectură.
+          docker build --platform linux/amd64 --label "org.opencontainers.image.version=$v" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" -t "$IMAGINE:$v" .
+          din_imagine=$(docker run --rm "$IMAGINE:$v" python -c "from app import main; print(main.app.version)")
+          [ "$din_imagine" = "$v" ] || { echo "::error::imaginea raportează versiunea $din_imagine, nu $v"; exit 1; }
+      - name: Publică imaginea
+        id: publicare
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          for eticheta in "$v" "${v%.*}" latest; do
+            docker tag "$IMAGINE:$v" "$IMAGINE:$eticheta"
+            docker push "$IMAGINE:$eticheta"
+          done
+          amprenta=$(docker buildx imagetools inspect "$IMAGINE:$v" --format '{{.Manifest.Digest}}')
+          echo "amprenta=$amprenta" >> "$GITHUB_OUTPUT"
+          echo "Publicat: \`$IMAGINE:$v\` ($amprenta)" >> "$GITHUB_STEP_SUMMARY"
+      - name: Atestare de proveniență
+        uses: actions/attest@v4
+        with:
+          subject-name: ${{ env.IMAGINE }}
+          subject-digest: ${{ steps.publicare.outputs.amprenta }}
+          push-to-registry: true
+          create-storage-record: false  # există doar pentru organizații

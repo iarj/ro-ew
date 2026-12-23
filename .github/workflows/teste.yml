@@ -45,9 +45,16 @@ jobs:
       - run: python -m pytest -c teste/pytest.ini teste -v
 
   docker:
-    # Verifică doar că imaginea se construiește; aplicația o pornesc testele de mai sus.
+    # Verifică imaginea și fișierele compose; aplicația întreagă, cu baza de date, o verifică testele de mai sus.
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - run: docker build -t ro-ew-app:ci .
+      - name: Aplicația se încarcă din imagine
+        run: docker run --rm ro-ew-app:ci python -c "from app import main; print(main.app.version)"
+      - name: Fișierele compose sunt valide
+        run: |
+          sed 's/^DB_PAROLA=.*/DB_PAROLA=parola-ci/' .env.example > .env
+          docker compose config -q
+          docker compose -f compose.yaml -f compose.imagine.yaml config --images
