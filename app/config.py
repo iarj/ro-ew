@@ -73,3 +73,5 @@ HARTA_URL, HARTA_ATRIBUIRE = harta(_t("HARTA_URL"), _t("HARTA_ATRIBUIRE"))
 ADSB_LAT = numar("ADSB_LAT", "45.2", -90, 90)
 ADSB_LON = numar("ADSB_LON", "28.8", -180, 180)
 ADSB_RAZA_MN = numar("ADSB_RAZA_MN", "140", 1, 250, int)
+# Colectoare oprite, după nume. Numele se verifică în colectori.py, unde e lista lor.
+COLECTORI_DEZACTIVATI = [c.strip() for c in _t("COLECTORI_DEZACTIVATI").split(",") if c.strip()]

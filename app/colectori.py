@@ -463,12 +463,35 @@ COLECTORI = {
 }
 
 
+def valideaza_dezactivati(nume):
+    """Un nume greșit oprește pornirea; altfel sursa pe care administratorul o crede oprită ar rula în continuare."""
+    if gresite := [n for n in nume if n not in COLECTORI]:
+        raise config.EroareConfigurare(
+            "COLECTORI_DEZACTIVATI", f"conține „{gresite[0]}”, care nu e un colector. Nume valide: {', '.join(COLECTORI)}")
+    return frozenset(nume)
+
+
+DEZACTIVATI = valideaza_dezactivati(config.COLECTORI_DEZACTIVATI)
+
+
+async def pregateste():
+    """La pornire: notează în bază ce colectoare rulează și care sunt oprite. Întoarce numele celor active."""
+    for nume, (_, interval, critic) in COLECTORI.items():
+        await db.interogare(
+            """INSERT INTO colectori (nume, interval_s, critic, dezactivat) VALUES (%s, %s, %s, %s)
+               ON CONFLICT (nume) DO UPDATE SET interval_s = EXCLUDED.interval_s, critic = EXCLUDED.critic,
+                   dezactivat = EXCLUDED.dezactivat""", (nume, interval, critic, nume in DEZACTIVATI))
+    if DEZACTIVATI:
+        log.warning("colectoare dezactivate din .env: %s", ", ".join(sorted(DEZACTIVATI)))
+    if "alerte_ua" in DEZACTIVATI:
+        # O alertă nu expiră singură: o închide colectorul când dispare de la sursă. Fără el ar rămâne activă.
+        await db.interogare("UPDATE evenimente SET stare = 'inchis', actualizat_la = now()"
+                            " WHERE tip = 'alerta_ua' AND stare = 'activ'")
+    return [n for n in COLECTORI if n not in DEZACTIVATI]
+
+
 async def ruleaza(nume, http):
-    functie, interval, critic = COLECTORI[nume]
-    await db.interogare(
-        """INSERT INTO colectori (nume, interval_s, critic) VALUES (%s, %s, %s)
-           ON CONFLICT (nume) DO UPDATE SET interval_s = EXCLUDED.interval_s, critic = EXCLUDED.critic""",
-        (nume, interval, critic))
+    functie, interval, _ = COLECTORI[nume]
     esecuri = 0
     while True:
         asteapta, start = interval, time.monotonic()

@@ -4,7 +4,7 @@ const TIPURI = {
   comunicat: ["Comunicat oficial", "#1f66ad", "C"], meteo: ["ANM", "#2f6f7e", "M"],
   seism: ["Seism", "#6b4fa0", "S"], aeronava: ["Aeronavă militară (ADS-B)", "#3d5a73", "A"],
 };
-const SITUATIE = { fara_raportari: "Fără raportări lângă România", in_regiune: "Raportări în regiune", langa_granita: "Raportări lângă graniță", in_romania: "Raportare în România", necunoscut: "Necunoscut: surse căzute" };
+const SITUATIE = { fara_raportari: "Fără raportări lângă România", in_regiune: "Raportări în regiune", langa_granita: "Raportări lângă graniță", in_romania: "Raportare în România", necunoscut: "Necunoscut: surse căzute", acoperire_redusa: "Acoperire redusă: surse dezactivate" };
 const STATUT = { declaratie_oficiala: "declarație oficială", declaratie_oficiala_ua: "declarație oficială UA", osint_coroborat: "OSINT coroborat", osint_neconfirmat: "OSINT neconfirmat", masuratoare: "măsurătoare" };
 const $ = (id) => document.getElementById(id);
 const ora = (t) => new Date(t).toLocaleString("ro-RO", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
@@ -43,7 +43,8 @@ async function actualizeaza() {
     }));
     $("nivel").textContent = SITUATIE[stare.situatie]; $("nivel").className = stare.situatie;
     $("motive").replaceChildren(...stare.motive.map((m) => el("li", m)));
-    $("alerte").textContent = (stare.alerte_raioane_granita.length ? "Alertă aeriană în raioane de graniță: " + stare.alerte_raioane_granita.join(", ") : "Nicio alertă aeriană în raioanele UA de lângă graniță")
+    $("alerte").textContent = stare.colectori_dezactivati.includes("alerte_ua") ? "Alertele aeriene din Ucraina nu se citesc: colectorul e dezactivat."
+      : (stare.alerte_raioane_granita.length ? "Alertă aeriană în raioane de graniță: " + stare.alerte_raioane_granita.join(", ") : "Nicio alertă aeriană în raioanele UA de lângă graniță")
       + (stare.alerte_regiuni.length ? ". Regiuni cu alerte: " + stare.alerte_regiuni.join(", ") : "") + ".";
     strat.clearLayers();
     const ordine = Object.keys(TIPURI);
@@ -63,8 +64,9 @@ async function actualizeaza() {
     });
     $("lista").replaceChildren(...(randuri.length ? randuri : [el("li", "Niciun eveniment activ")]));
     $("surse").replaceChildren(...col.map((c) => {
-      const li = el("li"); li.append(el("span", c.nume), el("span", c.sanatos ? ora(c.ultimul_succes) : "căzută", c.sanatos ? "" : "cazut"));
-      if (c.eroare) li.title = c.eroare; return li;
+      const li = el("li"); li.append(el("span", c.nume), c.dezactivat ? el("span", "dezactivată", "oprit")
+        : el("span", c.sanatos ? ora(c.ultimul_succes) : "căzută", c.sanatos ? "" : "cazut"));
+      if (c.eroare && !c.dezactivat) li.title = c.eroare; return li;
     }));
   } catch (e) {
     $("nivel").textContent = "Serverul nu răspunde"; $("nivel").className = "necunoscut"; $("motive").replaceChildren(el("li", String(e)));

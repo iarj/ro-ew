@@ -74,6 +74,9 @@ ALTER TABLE colectori ADD COLUMN IF NOT EXISTS incercari bigint NOT NULL DEFAULT
 ALTER TABLE colectori ADD COLUMN IF NOT EXISTS esecuri_total bigint NOT NULL DEFAULT 0;
 ALTER TABLE colectori ADD COLUMN IF NOT EXISTS ultimul_esec timestamptz;
 
+-- 0.4: colectoare oprite din COLECTORI_DEZACTIVATI.
+ALTER TABLE colectori ADD COLUMN IF NOT EXISTS dezactivat boolean NOT NULL DEFAULT false;
+
 -- 0.3: istoric.
 -- Distanța până la fiecare județ aflat sub ZONA2_KM, {cod: km}; km = null înseamnă „asociat fără poziție”
 -- (de exemplu o intrare în spațiul aerian fără loc, asociată județelor de la granița de est).

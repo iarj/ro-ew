@@ -7,17 +7,19 @@ const TIPURI = {
   seism: ["Seism", "#6b4fa0", "S"], aeronava: ["Aeronavă militară (ADS-B)", "#3d5a73", "A"],
 };
 const SITUATIE = {
-  fara_raportari: "Fără raportări", necunoscut: "Necunoscut: surse căzute", in_regiune: "Raportări în regiune",
+  fara_raportari: "Fără raportări", necunoscut: "Necunoscut: surse căzute",
+  acoperire_redusa: "Acoperire redusă: surse dezactivate", in_regiune: "Raportări în regiune",
   langa_granita: "Lângă graniță", in_romania: "Raportare în România",
 };
 const SITUATIE_JUDET = {
-  fara_raportari: "Fără raportări", necunoscut: "Necunoscut: surse căzute", in_regiune: "Raportări în regiune",
+  fara_raportari: "Fără raportări", necunoscut: "Necunoscut: surse căzute",
+  acoperire_redusa: "Acoperire redusă: surse dezactivate", in_regiune: "Raportări în regiune",
   in_romania: "Intrare în RO raportată, fără loc", langa_judet: "Lângă județ", in_judet: "În județ",
 };
-const ORDINE = ["fara_raportari", "necunoscut", "in_regiune", "langa_granita", "in_romania"];
-const ORDINE_JUDET = ["fara_raportari", "necunoscut", "in_regiune", "in_romania", "langa_judet", "in_judet"];
+const ORDINE = ["fara_raportari", "acoperire_redusa", "necunoscut", "in_regiune", "langa_granita", "in_romania"];
+const ORDINE_JUDET = ["fara_raportari", "acoperire_redusa", "necunoscut", "in_regiune", "in_romania", "langa_judet", "in_judet"];
 const CULOARE = {
-  fara_raportari: "#2f5d73", necunoscut: "#59646d", in_regiune: "#8a5a00", langa_granita: "#b3261e",
+  fara_raportari: "#2f5d73", acoperire_redusa: "#5f5596", necunoscut: "#59646d", in_regiune: "#8a5a00", langa_granita: "#b3261e",
   langa_judet: "#b3261e", in_romania: "#7d0d4c", in_judet: "#7d0d4c",
 };
 const STARE_EV = { activ: "activ", inchis: "închis", expirat: "expirat", corelat: "corelat cu un obiect" };
@@ -59,7 +61,7 @@ const timeline = new vis.Timeline($("timeline"), benzi, grupuri, {
 });
 $("legenda").replaceChildren(...[
   ["fara_raportari", "Fără raportări"], ["in_regiune", "În regiune"], ["langa_granita", "Lângă graniță / județ"],
-  ["in_romania", "În România / în județ"], ["fara-loc", "Intrare în RO fără loc (județ)"], ["necunoscut", "Necunoscut"],
+  ["in_romania", "În România / în județ"], ["fara-loc", "Intrare în RO fără loc (județ)"], ["necunoscut", "Necunoscut"], ["acoperire_redusa", "Acoperire redusă"],
 ].map(([cod, text]) => {
   const li = el("li"), i = el("i");
   i.style.background = cod === "fara-loc" ? "#9c4f86" : CULOARE[cod];

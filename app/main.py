@@ -46,9 +46,10 @@ async def _intretinere():
 async def viata(_):
     await db.porneste()
     await istoric.completeaza_judete()
+    active = await colectori.pregateste()
     async with httpx.AsyncClient(
         headers={"User-Agent": config.USER_AGENT}, timeout=20, follow_redirects=True) as http:
-        sarcini = [asyncio.create_task(colectori.ruleaza(n, http)) for n in colectori.COLECTORI]
+        sarcini = [asyncio.create_task(colectori.ruleaza(n, http)) for n in active]
         sarcini += [asyncio.create_task(_intretinere()), asyncio.create_task(mqtt.ruleaza())]
         yield
         for s in sarcini:

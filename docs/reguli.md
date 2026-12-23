@@ -30,10 +30,13 @@ Pragul de 170 km include orașul Odesa (aproximativ 150 km de graniță), cu o m
 | `in_romania` | un obiect raportat în țară, sau o intrare în spațiul aerian raportată în ultimele 3 ore |
 | `langa_granita` | un obiect în zona 1 |
 | `in_regiune` | un obiect în zona 2, sau un incident în R. Moldova confirmat oficial în ultimele 90 de minute |
-| `necunoscut` | o sursă critică nu răspunde și nu există raportări |
-| `fara_raportari` | sursele critice răspund și nu raportează nimic. **Nu înseamnă că e sigur.** |
+| `necunoscut` | o sursă critică activă nu răspunde și nu există raportări |
+| `acoperire_redusa` | nu există raportări, sursele critice active răspund, dar cel puțin una e dezactivată din `.env` |
+| `fara_raportari` | toate sursele critice răspund și nu raportează nimic. **Nu înseamnă că e sigur.** |
 
 Sursele critice sunt colectoarele MAPA.UA (`mapa_obiecte`, `mapa_incalcari_ro`). Un colector e considerat căzut dacă nu a reușit în ultimele 3 intervale (minimum 3 minute).
+
+**Surse dezactivate** (`COLECTORI_DEZACTIVATI`): o sursă oprită intenționat nu e „căzută”, deci nu dă `necunoscut`. Dar nici nu a fost verificată, deci lipsa raportărilor nu devine `fara_raportari`. Motivele numesc sursele critice oprite, oricare ar fi situația. O sursă care nu e critică, oprită, nu schimbă situația.
 
 **Alertele aeriene** (Tryvoha, alerts.in.ua) se afișează separat și nu schimbă situația: descriu un raion întreg, nu poziția unui obiect.
 
@@ -47,7 +50,7 @@ Pentru fiecare dintre cele 42 de județe se aplică aceleași reguli, cu distan�
 | `langa_judet` | obiect sub 30 km de județ |
 | `in_romania` | intrare în spațiul aerian raportată fără loc precis |
 | `in_regiune` | obiect sub 170 km de județ |
-| `necunoscut`, `fara_raportari` | ca la nivel național |
+| `necunoscut`, `acoperire_redusa`, `fara_raportari` | ca la nivel național |
 
 **Evenimentele fără poziție** (intrările MAPA.UA `/countries`, comunicatele) se asociază județului numit în text. Dacă textul nu numește niciun județ, se asociază celor 8 județe de la granița cu Ucraina și R. Moldova: Maramureș, Satu Mare, Suceava, Botoșani, Iași, Vaslui, Galați, Tulcea. Regula e provizorie; lista se schimbă cu `JUDETE_GRANITA` (coduri NUTS separate prin virgulă).
 

@@ -100,3 +100,11 @@ async def test_adsb_cere_cercul_din_config(monkeypatch, cerc, cale):
     with pytest.raises(httpx.HTTPStatusError):  # se oprește după cerere, înainte de baza de date
         await colectori.adsb_militar(httpx.AsyncClient(transport=httpx.MockTransport(server)))
     assert cereri == [f"https://opendata.adsb.fi{cale}"], "o singură cerere pe tură"
+
+
+def test_colectori_dezactivati_nume_gresit():
+    assert colectori.valideaza_dezactivati([]) == frozenset(), "implicit nu e oprit nimic"
+    assert colectori.valideaza_dezactivati(["adsb_militar", "anm"]) == {"adsb_militar", "anm"}
+    r = subprocess.run([sys.executable, "-c", "import app.main"], capture_output=True, text=True, cwd=STATIC.parent.parent,
+                       env={**os.environ, "COLECTORI_DEZACTIVATI": "anm, adsb"})
+    assert r.returncode == 1 and "„adsb”" in r.stderr and "adsb_militar" in r.stderr and "Traceback" not in r.stderr

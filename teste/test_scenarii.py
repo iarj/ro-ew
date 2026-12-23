@@ -271,3 +271,66 @@ async def test_postgis_la_versiunea_imaginii():
         """SELECT e.extversion, a.default_version FROM pg_extension e
            JOIN pg_available_extensions a ON a.name = e.extname WHERE e.extname = 'postgis'"""))[0]
     assert r["extversion"] == r["default_version"]
+
+
+async def opreste(monkeypatch, *nume):
+    """Ca o repornire cu COLECTORI_DEZACTIVATI schimbat. Colectoarele oprite au ultimul succes vechi."""
+    monkeypatch.setattr(colectori, "DEZACTIVATI", colectori.valideaza_dezactivati(nume))
+    active = await colectori.pregateste()
+    await db.interogare("UPDATE colectori SET ultimul_succes = now() - interval '1 day' WHERE nume = ANY(%s)", (list(nume),))
+    return active
+
+
+async def test_implicit_ruleaza_toate(monkeypatch):
+    assert await opreste(monkeypatch) == list(colectori.COLECTORI)
+    s = await stare.sinteza()
+    assert s["situatie"] == "fara_raportari" and s["colectori_dezactivati"] == []
+
+
+async def test_sursa_critica_dezactivata(monkeypatch):
+    assert "mapa_obiecte" not in await opreste(monkeypatch, "mapa_obiecte")
+    s = await stare.sinteza(["RO225"])
+    assert s["situatie"] == "acoperire_redusa", "nici necunoscut permanent, nici fara_raportari"
+    assert s["judete"]["RO225"]["situatie"] == "acoperire_redusa"
+    assert s["motive"] == ["surse critice dezactivate: mapa_obiecte"]
+    assert s["colectori_cazuti"] == [] and s["colectori_dezactivati"] == ["mapa_obiecte"]
+    # Ce raportează celelalte surse trece înainte.
+    await colectori.telegram(http(pagina_telegram("🚀 Ракета на Ізмаїл")))
+    s = await stare.sinteza()
+    assert s["situatie"] == "langa_granita" and s["motive"][-1] == "surse critice dezactivate: mapa_obiecte"
+
+
+async def test_sursa_critica_activa_cazuta_trece_inaintea_celei_dezactivate(monkeypatch):
+    await opreste(monkeypatch, "mapa_obiecte")
+    await db.interogare("UPDATE colectori SET ultimul_succes = now() - interval '10 min' WHERE nume = 'mapa_incalcari_ro'")
+    s = await stare.sinteza()
+    assert s["situatie"] == "necunoscut" and s["colectori_cazuti"] == ["mapa_incalcari_ro"]
+
+
+async def test_toate_sursele_critice_dezactivate(monkeypatch):
+    await opreste(monkeypatch, "mapa_obiecte", "mapa_incalcari_ro")
+    assert (await stare.sinteza())["situatie"] == "acoperire_redusa"
+
+
+async def test_sursa_necritica_dezactivata_nu_schimba_situatia(monkeypatch):
+    await opreste(monkeypatch, "adsb_militar")
+    s = await stare.sinteza()
+    assert s["situatie"] == "fara_raportari" and s["motive"] == [] and s["colectori_cazuti"] == []
+    c = {x["nume"]: x for x in await stare.colectori()}
+    assert c["adsb_militar"]["dezactivat"] and c["adsb_militar"]["sanatos"] is None and c["anm"]["sanatos"] is True
+
+
+async def test_alertele_se_inchid_cand_colectorul_e_dezactivat(monkeypatch):
+    await colectori.alerte_tryvoha(http(tryvoha(("Ізмаїльський район", 18))))
+    await opreste(monkeypatch, "anm")
+    assert (await stare.sinteza())["alerte_raioane_granita"] == ["Izmail"], "alt colector oprit nu atinge alertele"
+    await opreste(monkeypatch, "alerte_ua")
+    assert (await stare.sinteza())["alerte_raioane_granita"] == [] and (await ev("alerta_ua"))[0]["stare"] == "inchis"
+
+
+async def test_reactivarea_unei_surse_critice(monkeypatch):
+    await opreste(monkeypatch, "mapa_obiecte")
+    await opreste(monkeypatch)
+    assert (await stare.sinteza())["situatie"] == "necunoscut", "până la prima citire reușită"
+    await db.interogare("UPDATE colectori SET ultimul_succes = now() WHERE nume = 'mapa_obiecte'")
+    assert (await stare.sinteza())["situatie"] == "fara_raportari"
