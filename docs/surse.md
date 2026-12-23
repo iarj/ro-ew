@@ -37,7 +37,7 @@ Două surse cu aceeași origine nu se confirmă una pe alta. Originea fiecărei 
 |---|---|---|
 | MAPA.UA `/countries` | canale Telegram; fiecare eveniment are canalul și mesajul | documentat și observat |
 | MAPA.UA `/current` | surse deschise; câmpul `channel` e gol la obiecte | documentat general, neverificabil pe obiect |
-| DIMAP | agregator din surse deschise, cu interpretare automată a textelor | presupus aceeași origine ca MAPA.UA, până la proba contrarie |
+| DIMAP | observatori și canale Telegram | comunicat mentenantului; în răspuns nu se vede, pe țintă, din care vine. Până atunci se consideră aceeași origine ca MAPA.UA |
 | Tryvoha | „surse deschise”; alertele sunt declarate pe raion | documentat general |
 | alerts.in.ua | nedeclarat | necunoscut |
 | adsb.fi | rețea proprie de receptoare | documentat |
@@ -64,7 +64,7 @@ Două surse cu aceeași origine nu se confirmă una pe alta. Originea fiecărei 
 DIMAP e oprit implicit și se pornește cu `SURSE_OBSERVARE=dimap`. Datele nu intră în situație, din două motive:
 
 - **Poziții mutate.** În [august 2026](https://t.me/di_ukraine/316), operatorul a confirmat că un algoritm de securitate a mutat ținte în puncte aleatorii, unele pe teritoriul României. Un astfel de punct ar da un `in_romania` fals. Nu știm dacă țintele mutate sunt marcate în răspuns.
-- **Origine probabil comună cu MAPA.UA.** Două surse cu aceeași origine nu se confirmă una pe alta.
+- **Origine parțial comună cu MAPA.UA.** DIMAP folosește observatori și canale Telegram, iar răspunsul nu spune din care vine o țintă. Două surse cu aceeași origine nu se confirmă una pe alta.
 
 Decizia dacă intră în situație se ia în [#3](https://github.com/iarj/ro-ew/issues/3), după date din mai multe atacuri, comparate cu MAPA.UA și cu mesajele RO-Alert ([evaluare.md](evaluare.md)).
 

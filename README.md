@@ -5,7 +5,7 @@ Avertizare timpurie din surse publice pentru zona de graniță a României. Apli
 > **Date OSINT neconfirmate. Aplicația nu înlocuiește RO-Alert și nu se folosește ca singură sursă pentru decizii de siguranță.**
 > O hartă goală nu înseamnă că e sigur: unele obiecte nu sunt raportate deloc, iar sursele pot întârzia sau cădea.
 
-Stare: versiunea 0.3.0. Proiect personal, întreținut în timpul liber. Vezi [CHANGELOG.md](CHANGELOG.md).
+Stare: versiunea 0.4.0. Proiect personal, întreținut în timpul liber. Vezi [CHANGELOG.md](CHANGELOG.md).
 
 ## Ce face
 
@@ -18,6 +18,7 @@ Stare: versiunea 0.3.0. Proiect personal, întreținut în timpul liber. Vezi [C
 ## Ce nu face
 
 - Nu prezice traiectorii și nu estimează pericolul. „Raportată spre X” e afirmația sursei.
+- **Nu vede tot.** Țintele detectate doar de radarele militare, de exemplu deasupra Mării Negre, pot lipsi din sursele publice. Pe 19 decembrie 2026, în timpul unui RO-Alert în Tulcea, aplicația arăta `fara_raportari` ([#26](https://github.com/iarj/ro-ew/issues/26)).
 - Nu confirmă nimic: arată ce au raportat sursele și cât de independente sunt între ele.
 - Nu trimite singură notificări. Le faci în Home Assistant, cu exemplele din [docs/home-assistant.md](docs/home-assistant.md).
 - Nu are autentificare. E făcută pentru rețeaua locală, nu pentru expunere pe internet.
