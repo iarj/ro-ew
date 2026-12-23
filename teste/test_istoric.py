@@ -48,9 +48,11 @@ def un_obiect(lat=45.40, lon=29.59, minute=2, status="active", ident="test-1"):
 
 
 async def test_versiuni_doar_la_schimbare():
-    await colectori.mapa_obiecte(http(un_obiect()))
+    # Același răspuns de două ori. Construit separat, ar avea alt last_seen dacă între citiri trece o secundă.
+    raspuns = un_obiect()
+    await colectori.mapa_obiecte(http(raspuns))
     e, = await db.interogare("SELECT id, judete FROM evenimente")
-    await colectori.mapa_obiecte(http(un_obiect()))
+    await colectori.mapa_obiecte(http(raspuns))
     assert len(await versiuni(e["id"])) == 1, "o recitire fără schimbări nu e o versiune nouă"
     await colectori.mapa_obiecte(http(un_obiect(lat=45.35, lon=28.84, minute=1)))
     assert len(await versiuni(e["id"])) == 2, "poziție nouă = versiune nouă"
