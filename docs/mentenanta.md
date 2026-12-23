@@ -49,12 +49,16 @@ Versiunile urmează [SemVer](https://semver.org/): `MAJOR.MINOR.PATCH`. Cât tim
 Pași:
 
 1. Deschide un PR „Versiunea X.Y.Z” care:
-   - schimbă `VERSIUNE` în `app/config.py` versiunea imaginii în `compose.imagine.yaml` și linia „Stare” din `README.md`;
+   - schimbă `VERSIUNE` în `app/config.py`, versiunea imaginii în `compose.imagine.yaml` și linia „Stare” din `README.md`;
    - mută conținutul din `## [Nelansat]` într-o secțiune nouă `## [X.Y.Z] - AAAA-LL-ZZ` în `CHANGELOG.md` și actualizează linkurile de la final.
 2. Merge, după ce testele trec.
-3. Pe GitHub: **Releases** → **Draft a new release** → **Choose a tag** → scrii `vX.Y.Z` → **Create new tag on publish**, ținta `main`. Titlul: `ro-ew X.Y.Z`. La descriere, apasă **Generate release notes** sau copiază secțiunea din CHANGELOG. **Publish release**.
+3. Pe GitHub: **Releases** → **Draft a new release** → **Choose a tag** → scrii `vX.Y.Z` → **Create new tag**, ținta (**Target**) `main`. Titlul: `ro-ew X.Y.Z`. La descriere, apasă **Generate release notes** sau copiază secțiunea din CHANGELOG. **Publish release**.
 4. Workflow-ul `release.yml` pornește la tag: verifică că versiunea din cod și CHANGELOG corespund tag-ului, apoi atașează `ro-ew-X.Y.Z.tar.gz` și `SHA256SUMS`. Al doilea job, `imagine`, publică `ghcr.io/iarj/ro-ew` cu etichetele `X.Y.Z`, `X.Y` și `latest` și o atestare de proveniență. Dacă pică doar el, release-ul rămâne bun: reia jobul cu **Re-run failed jobs**. Urmărește-l în tab-ul **Actions**. Dacă pică (de exemplu versiunea nu corespunde), șterge release-ul și tag-ul, corectează printr-un PR și reia.
-5. **Doar la prima imagine publicată:** GitHub creează pachetul privat. Deschide pachetul `ro-ew` (profilul tău → **Packages**), apoi **Package settings** → **Danger Zone** → **Change visibility** → **Public**. Un pachet făcut public nu mai poate deveni privat.
+5. **Doar la prima imagine a unui pachet nou:** publicarea poate pica cu `denied`, deși autentificarea și straturile au trecut. GitHub a creat pachetul, dar workflow-ul nu are drept de scriere pe el. Așa a fost la 0.4.0:
+   - deschide pachetul (profilul tău → **Packages**), apoi **Package settings**;
+   - la **Manage Actions access**, apasă **Add repository**, alege repo-ul și pune **Role** pe **Write**;
+   - reia jobul `imagine` cu **Re-run failed jobs**;
+   - la **Danger Zone** → **Change visibility**, verifică să fie **Public**. Un pachet făcut public nu mai poate deveni privat.
 6. Închide milestone-ul versiunii (**Issues** → **Milestones** → **Close**) și creează-l pe următorul.
 
 Un tag publicat nu se mută. Dacă ai greșit ceva după publicare, faci o versiune nouă (X.Y.Z+1).
