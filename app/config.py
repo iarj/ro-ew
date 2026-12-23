@@ -12,6 +12,18 @@ class EroareConfigurare(SystemExit):
         super().__init__(f"Configurare greșită: {variabila} {explicatie}. Corectează .env și pornește din nou.")
 
 
+def numar(variabila, implicit, minim, maxim, tip=float):
+    """Un număr din .env, între minim și maxim inclusiv."""
+    try:
+        valoare = tip(_t(variabila, implicit))
+    except ValueError:
+        valoare = None
+    if valoare is None or not minim <= valoare <= maxim:  # comparația respinge și „nan”
+        fel = "un număr întreg" if tip is int else "un număr, cu punct zecimal,"
+        raise EroareConfigurare(variabila, f"trebuie să fie {fel} între {minim} și {maxim}")
+    return valoare
+
+
 OSM_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
 OSM_ATRIBUIRE = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
 
@@ -56,3 +68,8 @@ USER_AGENT = _t("USER_AGENT", f"ro-ew/{VERSIUNE} (+https://github.com/iarj/ro-ew
 JUDETE_GRANITA = [c.strip() for c in _t(
     "JUDETE_GRANITA", "RO114,RO115,RO215,RO212,RO213,RO216,RO224,RO225").split(",") if c.strip()]
 HARTA_URL, HARTA_ATRIBUIRE = harta(_t("HARTA_URL"), _t("HARTA_ATRIBUIRE"))
+# Cercul în care se caută aeronave militare; implicit în jurul Deltei Dunării. Raza e în mile marine (1 = 1,852 km).
+# adsb.fi acceptă cel mult 250.
+ADSB_LAT = numar("ADSB_LAT", "45.2", -90, 90)
+ADSB_LON = numar("ADSB_LON", "28.8", -180, 180)
+ADSB_RAZA_MN = numar("ADSB_RAZA_MN", "140", 1, 250, int)
