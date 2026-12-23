@@ -9,6 +9,7 @@ Cât timp versiunea începe cu `0.`, o versiune minoră (de exemplu 0.4.0) poate
 ### Adăugat
 
 - Harta de fundal se poate schimba din `.env`, cu `HARTA_URL` și `HARTA_ATRIBUIRE`; implicit rămâne OpenStreetMap. Paginile o citesc din `/api/v1/harta` (#7).
+- Centrul și raza cercului ADS-B se pot schimba din `.env`, cu `ADSB_LAT`, `ADSB_LON` și `ADSB_RAZA_MN`; implicit rămân 140 de mile marine în jurul Deltei Dunării (#8).
 
 ### Schimbat
 

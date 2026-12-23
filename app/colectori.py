@@ -261,7 +261,9 @@ async def armata_md(http):
 # --- ADS-B: doar aeronave militare --------------------------------------------------------------
 
 async def adsb_militar(http):
-    d = (await ia(http, "https://opendata.adsb.fi/api/v3/lat/45.2/lon/28.8/dist/140")).json()
+    # O singură cerere pe tură: limita adsb.fi e de o cerere pe secundă.
+    d = (await ia(http, f"https://opendata.adsb.fi/api/v3/lat/{config.ADSB_LAT}/lon/{config.ADSB_LON}"
+                        f"/dist/{config.ADSB_RAZA_MN}")).json()
     n = 0
     async with db.pool.connection() as c:
         for a in d["ac"]:

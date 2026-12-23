@@ -99,9 +99,10 @@ Totul se configurează în `.env`. După o modificare: `docker compose up -d`.
 | `TELEGRAM_CANALE` | `kpszsu` | canalele publice citite de pe `t.me/s/` |
 | `JUDETE_GRANITA` | cele 8 județe de la granița de est | județele care primesc evenimentele fără poziție |
 | `HARTA_URL`, `HARTA_ATRIBUIRE` | OpenStreetMap | harta de fundal: adresa, cu `{z}`, `{x}` și `{y}`, și atribuirea furnizorului (vezi mai jos) |
+| `ADSB_LAT`, `ADSB_LON`, `ADSB_RAZA_MN` | `45.2`, `28.8`, `140` | cercul în care se caută aeronave militare: centrul în grade și raza în mile marine (1–250) |
 | `USER_AGENT` | `ro-ew/<versiune> (+https://github.com/iarj/ro-ew)` | cum se prezintă aplicația surselor; recomandat: adaugă un contact |
 
-O valoare greșită la `HARTA_URL` sau `HARTA_ATRIBUIRE` oprește pornirea; motivul apare în `docker compose logs app`.
+O valoare greșită la variabilele `HARTA_…` și `ADSB_…` oprește pornirea; motivul apare în `docker compose logs app`.
 
 ### Altă hartă de fundal
 

@@ -9,7 +9,7 @@ Coloana „Verificat” arată când au fost citite ultima dată condițiile pub
 | Sursă | Acces | Condiții publicate | Verificat |
 |---|---|---|---|
 | **MAPA.UA** `/api/v1/current`, `/countries` | fără cheie | metodele API sunt deschise pentru uz personal; proiectele open-data și OSINT sunt menționate ca având acces; pentru alt uz public sau comercial la scară mare se cere o cheie, de obicei gratuită. Documentația nu dă o licență pentru date sau o limită de cereri. [mapa.ua/docs](https://mapa.ua/docs/) | 2026-12-20 |
-| **adsb.fi** `/api/v3/lat/…/lon/…/dist/…` | fără cheie | doar uz personal, necomercial; datele nu se licențiază, vând sau închiriază; citare și link spre adsb.fi; cel mult o cerere pe secundă. [github.com/adsbfi/opendata](https://github.com/adsbfi/opendata) | 2026-12-20 |
+| **adsb.fi** `/api/v3/lat/…/lon/…/dist/…` | fără cheie | doar uz personal, necomercial; datele nu se licențiază, vând sau închiriază; citare și link spre adsb.fi; cel mult o cerere pe secundă; raza de cel mult 250 de mile marine. Aplicația trimite o cerere la 90 de secunde, pentru un singur cerc. [github.com/adsbfi/opendata](https://github.com/adsbfi/opendata) | 2026-12-20 |
 | **Tryvoha** `/api/v1/alerts` | fără cheie | CC BY 4.0, inclusiv comercial, cu atribuire; 120 de cereri pe minut | 2026-12-16 |
 | **alerts.in.ua** `/v1/alerts/active.json` | token personal, prin formular | 8–10 cereri pe minut, cel mult 12 | 2026-12-16 |
 | **Telegram** `t.me/s/<canal>` | pagină publică, fără cont | nu e un API documentat; structura paginii se poate schimba | 2026-12-16 |
