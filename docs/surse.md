@@ -13,6 +13,7 @@ Coloana „Verificat” arată când au fost citite ultima dată condițiile pub
 | **Tryvoha** `/api/v1/alerts` | fără cheie | CC BY 4.0, inclusiv comercial, cu atribuire; 120 de cereri pe minut | 2026-12-16 |
 | **alerts.in.ua** `/v1/alerts/active.json` | token personal, prin formular | 8–10 cereri pe minut, cel mult 12 | 2026-12-16 |
 | **Telegram** `t.me/s/<canal>` | pagină publică, fără cont | nu e un API documentat; structura paginii se poate schimba | 2026-12-16 |
+| **DIMAP** `api.dimap.live/api/polling`, doar în observare | fără cheie | fără termeni publicați; operatorul a indicat adresa pentru integrări și preferă o citire la 5 secunde, iar mentenantul are acordul lui pentru ro-ew. Aplicația citește la 60 de secunde. Acordul nu e o licență pentru date: pentru o instanță publică sau comercială întreabă operatorul | 2026-12-23 |
 | **ANM**, avertizări XML | fără cheie | CC BY 4.0 (portalul de date deschise) | 2026-12-16 |
 | **EMSC** FDSN | fără cheie | | 2026-12-16 |
 | **MApN**, **IGSU** | pagini publice HTML | fără termeni pentru citire automată | 2026-12-16 |
@@ -36,6 +37,7 @@ Două surse cu aceeași origine nu se confirmă una pe alta. Originea fiecărei 
 |---|---|---|
 | MAPA.UA `/countries` | canale Telegram; fiecare eveniment are canalul și mesajul | documentat și observat |
 | MAPA.UA `/current` | surse deschise; câmpul `channel` e gol la obiecte | documentat general, neverificabil pe obiect |
+| DIMAP | agregator din surse deschise, cu interpretare automată a textelor | presupus aceeași origine ca MAPA.UA, până la proba contrarie |
 | Tryvoha | „surse deschise”; alertele sunt declarate pe raion | documentat general |
 | alerts.in.ua | nedeclarat | necunoscut |
 | adsb.fi | rețea proprie de receptoare | documentat |
@@ -55,7 +57,16 @@ Două surse cu aceeași origine nu se confirmă una pe alta. Originea fiecărei 
 | GDELT | neverificat: limitat la teste |
 | DSU | aplicație JavaScript, fără API documentat |
 | `army.md`, `igsu.gov.md`, `dse.md` | protecție anti-bot; nu se ocolește |
-| DIMAP | fără termeni publicați; propus pentru observare, după audit |
+| ROMATSA, zonele restricționate | [disclaimer-ul](https://flightplan.romatsa.ro/init/default/disclaimer) destinează datele doar utilizatorilor aeronautici; serverul acceptă doar criptare veche. Renunțat în #4 |
+
+## DIMAP în observare
+
+DIMAP e oprit implicit și se pornește cu `SURSE_OBSERVARE=dimap`. Datele nu intră în situație, din două motive:
+
+- **Poziții mutate.** În [august 2026](https://t.me/di_ukraine/316), operatorul a confirmat că un algoritm de securitate a mutat ținte în puncte aleatorii, unele pe teritoriul României. Un astfel de punct ar da un `in_romania` fals. Nu știm dacă țintele mutate sunt marcate în răspuns.
+- **Origine probabil comună cu MAPA.UA.** Două surse cu aceeași origine nu se confirmă una pe alta.
+
+Decizia dacă intră în situație se ia în [#3](https://github.com/iarj/ro-ew/issues/3), după date din mai multe atacuri, comparate cu MAPA.UA și cu mesajele RO-Alert ([evaluare.md](evaluare.md)).
 
 ## Cum se auditează o sursă nouă
 

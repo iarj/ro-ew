@@ -148,3 +148,25 @@ CREATE TABLE IF NOT EXISTS istoric_situatie (
     reconstruit       boolean NOT NULL DEFAULT false
 );
 CREATE INDEX IF NOT EXISTS istoric_situatie_timp ON istoric_situatie (judet, inceput);
+
+-- 0.4: surse în observare (SURSE_OBSERVARE). Regulile, harta și istoricul nu citesc această tabelă.
+-- Un rând = o țintă într-un loc, de la inregistrat_la până la vazut_la.
+CREATE TABLE IF NOT EXISTS observatii (
+    id             bigserial PRIMARY KEY,
+    sursa          text NOT NULL,
+    id_extern      text NOT NULL,
+    inregistrat_la timestamptz NOT NULL DEFAULT now(),
+    vazut_la       timestamptz NOT NULL DEFAULT now(),
+    observat_la    timestamptz NOT NULL,          -- după sursă
+    tip            text,
+    stare          text NOT NULL,
+    geom           geometry(Point, 4326) NOT NULL,
+    zona           smallint,
+    distanta_km    real,
+    judete         jsonb,
+    continut       jsonb NOT NULL                 -- răspunsul sursei, fără traseu
+);
+CREATE INDEX IF NOT EXISTS observatii_tinta ON observatii (sursa, id_extern, id DESC);
+CREATE INDEX IF NOT EXISTS observatii_timp ON observatii (vazut_la);
+ALTER TABLE colectori ADD COLUMN IF NOT EXISTS observare boolean NOT NULL DEFAULT false;
+ALTER TABLE colectori ADD COLUMN IF NOT EXISTS pornit_la timestamptz NOT NULL DEFAULT now();

@@ -13,7 +13,7 @@ Aplicația e un singur proces asincron. La pornire (`app/main.py`, `viata`):
 
 1. creează schema din `db/schema.sql` și încarcă județele și granița din `app/date/judete.geojson`; dacă fișierul s-a schimbat față de cel din bază, le înlocuiește (`app/db.py`);
 2. completează județele evenimentelor vechi (`app/istoric.py`);
-3. pornește câte o sarcină pentru fiecare colector activ (fără cele din `COLECTORI_DEZACTIVATI`), una de întreținere la 30 de secunde și una pentru MQTT.
+3. pornește câte o sarcină pentru fiecare colector activ (fără cele din `COLECTORI_DEZACTIVATI`, plus cele din `SURSE_OBSERVARE`), una de întreținere la 30 de secunde și una pentru MQTT.
 
 ## Module
 
@@ -25,6 +25,7 @@ Aplicația e un singur proces asincron. La pornire (`app/main.py`, `viata`):
 | `app/surse.py` | registrul surselor: fel și origine; calculul statutului raportării |
 | `app/db.py` | conexiunile, calculul zonei și al distanțelor până la județe, salvarea evenimentelor |
 | `app/stare.py` | expirarea, corelarea, curățenia, situația raportată (`sinteza`) |
+| `app/observare.py` | sursele în observare: salvarea în `observatii` și comparația cu MAPA.UA |
 | `app/istoric.py` | înregistrarea perioadelor de stare și reconstruirea istoricului |
 | `app/mqtt.py` | publicarea în Home Assistant prin MQTT Discovery |
 | `app/main.py` | API-ul și paginile web |
@@ -61,6 +62,7 @@ Fiecare colector:
 | `colectori` | starea fiecărui colector și dacă e dezactivat |
 | `evenimente_istoric` | versiunile evenimentelor, scrise de trigger |
 | `istoric_situatie` | perioadele de stare, pentru România și pe județ |
+| `observatii` | țintele surselor în observare; regulile, harta și istoricul nu o citesc |
 
 Schema se aplică la fiecare pornire, cu `IF NOT EXISTS`: o versiune nouă adaugă ce lipsește fără să șteargă date.
 

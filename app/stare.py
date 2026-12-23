@@ -161,9 +161,15 @@ async def evenimente_active():
            ORDER BY zona NULLS LAST, distanta_km""")
 
 
+def fara_observare(col):
+    return [k for k in col if not k["observare"]]
+
+
 def surse_critice(col):
     """(critice căzute, toate căzute, critice dezactivate). Un colector dezactivat nu e căzut.
+    O sursă în observare nu contează: căderea ei nu schimbă nici situația, nici istoricul.
     La prima pornire, fără colectori înregistrați, situația e necunoscută."""
+    col = fara_observare(col)
     rau = [k["nume"] for k in col if not k["dezactivat"] and not k["sanatos"]]
     critice = {k["nume"] for k in col if k["critic"]}
     return ([n for n in rau if n in critice] or ([] if col else ["pornire"]), rau,
@@ -173,7 +179,7 @@ def surse_critice(col):
 async def sinteza(judete=None):
     """Ce s-a raportat lângă România. Nu e un scor de amenințare și nici o garanție de siguranță.
     judete: coduri NUTS pentru care se adaugă situația pe județ."""
-    col = await colectori()
+    col = fara_observare(await colectori())
     critic, rau, critic_oprite = surse_critice(col)
     oprite = [k["nume"] for k in col if k["dezactivat"]]
     ev = await evenimente_active()

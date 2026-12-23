@@ -1,0 +1,7 @@
+{"type": "polling_update", "timestamp": "", "available": ["targets", "alerts"],
+ "data": {"targets": {"timestamp": "", "totalActiveTargets": 3, "targets": [
+  {"id": "t-aproape", "type": "shahed", "lat": 45.41, "lng": 29.6, "bearing": 270, "speed": 180, "lastSeen": "", "altitude": null, "subtype": null, "name": "Шахед",
+   "history": [{"name": "Exemplu", "kind": "village", "lat": 45.6, "lng": 30.1, "km": 0, "time": "10:00", "at": "2026-01-02T08:00Z"}]},
+  {"id": "t-departe", "type": "fpv", "lat": 50.0, "lng": 36.2, "bearing": 0, "speed": 0, "lastSeen": "", "altitude": null, "subtype": null, "name": "БпЛА", "history": []},
+  {"id": "t-fara-loc", "type": "fpv", "lat": null, "lng": null, "bearing": 0, "speed": 0, "lastSeen": "", "altitude": null, "subtype": null, "name": "БпЛА", "history": []}]},
+  "alerts": {"updatedAt": 0, "alerts": []}}}

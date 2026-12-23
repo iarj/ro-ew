@@ -17,6 +17,8 @@ Cât timp versiunea începe cu `0.`, o versiune minoră (de exemplu 0.4.0) poate
 - [docs/home-assistant.md](docs/home-assistant.md): exemple de notificări pentru raportări și, separat, pentru căderea surselor (#5).
 - Imagine Docker publicată la fiecare release: `ghcr.io/iarj/ro-ew`, amd64, cu atestare de proveniență. E opțională, prin `compose.imagine.yaml`; implicit imaginea se construiește local, ca până acum (#10).
 - `unelte/evaluare_judete.py`: compară alarmele pe județ din istoric cu mesajele RO-Alert, din care tu scrii un fișier de referință. Doar citește baza; regulile rămân neschimbate. Metoda e în [docs/evaluare.md](docs/evaluare.md) (#6).
+- DIMAP, doar în observare: `SURSE_OBSERVARE=dimap` salvează țintele lui și le compară cu MAPA.UA la `/api/v1/observare/dimap`. Nu apar pe hartă și nu schimbă situația, istoricul sau Home Assistant. Implicit e oprit (#3).
+- `/api/v1/colectori` are câmpurile `observare` și `pornit_la` (#3).
 
 ### Schimbat
 
