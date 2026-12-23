@@ -1,8 +1,36 @@
 import os
+import re
 
 
 def _t(nume, implicit=""):
     return (os.environ.get(nume) or implicit).strip()
+
+
+class EroareConfigurare(SystemExit):
+    """O valoare greșită în .env oprește pornirea. Ca SystemExit, în log apare doar mesajul, fără traceback."""
+    def __init__(self, variabila, explicatie):
+        super().__init__(f"Configurare greșită: {variabila} {explicatie}. Corectează .env și pornește din nou.")
+
+
+OSM_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+OSM_ATRIBUIRE = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+
+
+def harta(url, atribuire):
+    """Harta de fundal: (url, atribuire), validate. URL-ul nu apare în erori, pentru că poate conține o cheie."""
+    if not url:
+        return OSM_URL, atribuire or OSM_ATRIBUIRE
+    locuri = set(re.findall(r"{(.*?)}", url))
+    if not re.match(r"https?://[^/\s]+/", url):
+        raise EroareConfigurare("HARTA_URL", "trebuie să fie o adresă http:// sau https://")
+    if not {"z", "x"} <= locuri or not locuri & {"y", "-y"}:
+        raise EroareConfigurare("HARTA_URL", "trebuie să conțină {z}, {x} și {y}")
+    if necunoscute := locuri - {"z", "x", "y", "-y", "s", "r"}:
+        raise EroareConfigurare("HARTA_URL", f"conține {{{sorted(necunoscute)[0]}}}, pe care harta nu îl cunoaște;"
+                                " o cheie se scrie direct în adresă")
+    if not atribuire and url != OSM_URL:
+        raise EroareConfigurare("HARTA_ATRIBUIRE", "lipsește: alt furnizor decât OpenStreetMap cere propria atribuire")
+    return url, atribuire or OSM_ATRIBUIRE
 
 
 DB = (
@@ -27,3 +55,4 @@ USER_AGENT = _t("USER_AGENT", f"ro-ew/{VERSIUNE} (+https://github.com/iarj/ro-ew
 # de exemplu intrările în spațiul aerian raportate de MAPA.UA, când textul nu numește un județ.
 JUDETE_GRANITA = [c.strip() for c in _t(
     "JUDETE_GRANITA", "RO114,RO115,RO215,RO212,RO213,RO216,RO224,RO225").split(",") if c.strip()]
+HARTA_URL, HARTA_ATRIBUIRE = harta(_t("HARTA_URL"), _t("HARTA_ATRIBUIRE"))

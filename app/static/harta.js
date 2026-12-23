@@ -12,9 +12,7 @@ const ora = (t) => new Date(t).toLocaleString("ro-RO", { day: "2-digit", month: 
 function el(tag, text, clasa) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (clasa) e.className = clasa; return e; }
 
 const harta = L.map("harta").setView([45.9, 27.6], 7);
-L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-  maxZoom: 15, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · granițe © EuroGeographics · <a href="https://mapa.ua">MAPA.UA</a> · <a href="https://adsb.fi">adsb.fi</a>',
-}).addTo(harta);
+adaugaFundal(harta, 'granițe © EuroGeographics · <a href="https://mapa.ua">MAPA.UA</a> · <a href="https://adsb.fi">adsb.fi</a>');
 const strat = L.layerGroup().addTo(harta);
 
 fetch("/api/v1/granita.geojson").then((r) => r.json()).then((g) => {

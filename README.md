@@ -38,7 +38,7 @@ Stare: versiunea 0.3.0. Proiect personal, întreținut în timpul liber. Vezi [C
 | `mapn`, `igsu` | site-urile oficiale | 300 s | pagini publice |
 | `frontiera` | RSS-ul Poliției de Frontieră | 600 s | RSS public |
 
-Harta de fundal vine de la `tile.openstreetmap.org` și se supune [politicii de utilizare OSM](https://operations.osmfoundation.org/policies/tiles/). Limitele județelor: © EuroGeographics (vezi [NOTICE](NOTICE)).
+Harta de fundal vine implicit de la `tile.openstreetmap.org` (se schimbă cu `HARTA_URL`) și se supune [politicii de utilizare OSM](https://operations.osmfoundation.org/policies/tiles/). Limitele județelor: © EuroGeographics (vezi [NOTICE](NOTICE)).
 
 **Responsabilitatea ta:** fiecare instalare citește direct sursele, în numele celui care o rulează. Pentru uz personal, condițiile de mai sus sunt respectate cu setările implicite. Înainte să expui o instanță public sau să o folosești comercial, citește [docs/surse.md](docs/surse.md): MAPA.UA, adsb.fi, datele GISCO și tile-urile OSM au restricții pentru astfel de folosire.
 
@@ -98,7 +98,21 @@ Totul se configurează în `.env`. După o modificare: `docker compose up -d`.
 | `SEISM_MAG_MIN` | `3.0` | magnitudinea minimă a seismelor |
 | `TELEGRAM_CANALE` | `kpszsu` | canalele publice citite de pe `t.me/s/` |
 | `JUDETE_GRANITA` | cele 8 județe de la granița de est | județele care primesc evenimentele fără poziție |
+| `HARTA_URL`, `HARTA_ATRIBUIRE` | OpenStreetMap | harta de fundal: adresa, cu `{z}`, `{x}` și `{y}`, și atribuirea furnizorului (vezi mai jos) |
 | `USER_AGENT` | `ro-ew/<versiune> (+https://github.com/iarj/ro-ew)` | cum se prezintă aplicația surselor; recomandat: adaugă un contact |
+
+O valoare greșită la `HARTA_URL` sau `HARTA_ATRIBUIRE` oprește pornirea; motivul apare în `docker compose logs app`.
+
+### Altă hartă de fundal
+
+```sh
+HARTA_URL='https://harta.exemplu.ro/{z}/{x}/{y}.png'
+HARTA_ATRIBUIRE='© <a href="https://harta.exemplu.ro/">Exemplu</a>'
+```
+
+- Atribuirea e obligatorie pentru alt furnizor și poate conține HTML. Sursele datelor afișate se adaugă automat după ea.
+- O cheie pusă în adresă ajunge în browserul oricui deschide harta. Limiteaz-o la domeniul tău din contul furnizorului.
+- În tema întunecată a browserului, pagina inversează culorile hărții de fundal, deci alege un fundal deschis.
 
 ### Home Assistant
 
@@ -118,6 +132,7 @@ Documentația interactivă e la `/docs`.
 | `/api/v1/istoric?de_la=…&pana_la=…&judete=…` | perioadele de stare (implicit ultimele 24 h) |
 | `/api/v1/trasee.geojson?de_la=…&pana_la=…` | pozițiile succesive raportate, unite cu linii |
 | `/api/v1/judete`, `/api/v1/judete.geojson` | cele 42 de județe, cu coduri NUTS (de exemplu `RO225` Tulcea) |
+| `/api/v1/harta` | adresa și atribuirea hărții de fundal |
 | `/api/v1/granita.geojson` | granița României |
 | `/api/v1/colectori` | starea fiecărei surse |
 | `/api/v1/calitate?ore=72` | întârzierea pe sursă și procentul de reușită |

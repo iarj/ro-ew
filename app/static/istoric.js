@@ -36,9 +36,7 @@ let subinterval = null;  // perioada aleasă pe bandă
 
 // --- Hartă ---------------------------------------------------------------------------------------
 const harta = L.map("harta").setView([46.2, 26.8], 7);
-L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-  maxZoom: 15, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · granițe © EuroGeographics · <a href="https://mapa.ua">MAPA.UA</a>',
-}).addTo(harta);
+adaugaFundal(harta, 'granițe © EuroGeographics · <a href="https://mapa.ua">MAPA.UA</a>');
 let stratJudete = null;
 const stratTrasee = L.layerGroup().addTo(harta);
 const stratEv = L.layerGroup().addTo(harta);

@@ -6,6 +6,10 @@ Cât timp versiunea începe cu `0.`, o versiune minoră (de exemplu 0.4.0) poate
 
 ## [Nelansat]
 
+### Adăugat
+
+- Harta de fundal se poate schimba din `.env`, cu `HARTA_URL` și `HARTA_ATRIBUIRE`; implicit rămâne OpenStreetMap. Paginile o citesc din `/api/v1/harta` (#7).
+
 ### Schimbat
 
 - PostgreSQL 17 + PostGIS 3.7 (înainte 3.5), atât în `compose.yaml`, cât și în testele din CI.
