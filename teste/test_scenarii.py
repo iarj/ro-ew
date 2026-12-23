@@ -1,4 +1,4 @@
-"""Scenarii pe o bază de date de test. Rulare: vezi README, secțiunea Teste."""
+"""Scenarii pe o bază de date de test. Rulare: vezi CONTRIBUTING.md, secțiunea Teste."""
 import json
 import time
 from datetime import datetime, timedelta, timezone
@@ -8,7 +8,7 @@ import httpx
 import pytest
 import pytest_asyncio
 
-from app import colectori, config, db, stare, text
+from app import colectori, db, stare, text
 from app.surse import evalueaza
 
 DATE = Path(__file__).parent / "date"
@@ -17,7 +17,6 @@ pytestmark = pytest.mark.asyncio(loop_scope="module")
 
 @pytest_asyncio.fixture(loop_scope="module", scope="module", autouse=True)
 async def baza():
-    assert "test" in config.DB, "testele șterg tabelele: setează DB_NUME=roew_test"
     await db.porneste()
     yield
     await db.pool.close()

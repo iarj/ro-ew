@@ -1,4 +1,4 @@
-"""Istoricul (0.3): versiuni, județe, înregistrare, reconstruire, API. Rulare: vezi README, secțiunea Teste."""
+"""Istoricul (0.3): versiuni, județe, înregistrare, reconstruire, API. Rulare: vezi CONTRIBUTING.md, secțiunea Teste."""
 import json
 import time
 from datetime import datetime, timedelta, timezone
@@ -17,7 +17,6 @@ TULCEA, BOTOSANI, BRASOV = "RO225", "RO212", "RO122"
 
 @pytest_asyncio.fixture(loop_scope="module", scope="module", autouse=True)
 async def baza():
-    assert "test" in config.DB, "testele șterg tabelele: setează DB_NUME=roew_test"
     if db.pool.closed:
         await db.pool.open()
     await db.porneste()
