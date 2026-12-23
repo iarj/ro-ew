@@ -103,6 +103,25 @@ async def test_comunicat_cu_judet_in_text():
     assert db.judete_fara_pozitie("meteo", "fără loc numit") is None
 
 
+async def test_comunicat_cauta_judetele_in_tot_textul():
+    """Județul numit după primele 180 de caractere contează, iar textul complet nu ajunge în eveniment (#25)."""
+    inceput = "Sistemul de supraveghere radar a detectat o țintă aeriană. " + "Două aeronave au decolat. " * 10
+    texte = {"1": inceput + "A fost transmis un mesaj RO-Alert în județul Brașov.",
+             "2": inceput + "A fost transmis un mesaj RO-Alert."}
+    pagini = http({"text": "<html></html>"})
+    zi = datetime.now(timezone.utc)
+    for ident, continut in texte.items():
+        assert len(continut.split("RO-Alert")[0]) > 180
+        await colectori._comunicate(pagini, "mapn", {ident: "https://exemplu.ro/x"},
+                                    lambda _, c=continut: ("Informație de presă", c, zi))
+    cu, fara = await db.interogare("SELECT judete, detalii FROM evenimente ORDER BY cheie")
+    assert set(cu["judete"]) == {BRASOV}
+    assert set(fara["judete"]) == set(config.JUDETE_GRANITA)
+    assert set(cu["detalii"]) == {"titlu", "potrivire"}
+    s = await stare.sinteza([BRASOV])
+    assert s["situatie"] == s["judete"][BRASOV]["situatie"] == "fara_raportari"  # situația nu se schimbă
+
+
 async def test_inregistrare_live():
     t0 = datetime.now(timezone.utc)
     n_judete = len(await istoric.coduri_judete())

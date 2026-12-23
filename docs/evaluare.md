@@ -40,7 +40,7 @@ Exportul și referința nu se pun în repo.
 - **Ratată:** aplicația înregistra, dar județul nu era în alarmă. Coloana „Situația la acea oră” arată ce afișa.
 - **Neînregistrat:** aplicația nu rula atunci. Nu se numără nici ca reușită, nici ca greșeală.
 - **Alarmă fără RO-Alert:** nu e automat greșită. Un obiect poate fi real, lângă graniță, fără ca județul să fie alertat. Poate și referința să fie incompletă.
-- **Regula „salvată”** e asocierea făcută de aplicație la colectare. **„Text complet”** caută județele în tot textul comunicatului și folosește lista `JUDETE_GRANITA` doar dacă nu găsește niciunul. E o variantă de comparat; aplicația nu o folosește.
+- **Regula „salvată”** e asocierea făcută de aplicație la colectare. **„Text complet”** caută județele în tot textul comunicatului și folosește lista `JUDETE_GRANITA` doar dacă nu găsește niciunul. De la 0.4, aplicația face la fel pentru comunicatele noi (#25), deci diferențele apar doar la cele salvate înainte.
 
 ## Limite
 

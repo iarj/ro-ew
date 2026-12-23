@@ -30,6 +30,7 @@ Cât timp versiunea începe cu `0.`, o versiune minoră (de exemplu 0.4.0) poate
 
 ### Reparat
 
+- Comunicatele MApN și IGSU se asociază județelor numite oriunde în text. Înainte se căuta doar în titlu și în primele 180 de caractere, iar comunicatul putea ajunge la cele 8 județe din `JUDETE_GRANITA`, deși numea altele. Comunicatele deja salvate nu se recalculează (#25).
 - Testele, care golesc tabelele, pornesc doar pe o bază al cărei nume se termină în `_test`. Înainte era de ajuns ca parola sau numele serverului să conțină „test” (#12).
 
 ## [0.3.0] - 2026-12-20
