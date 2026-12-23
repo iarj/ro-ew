@@ -21,7 +21,7 @@ docker compose up -d --build    # aplicația, pe http://localhost:8080/
 
 ## Teste
 
-Testele rulează pe o bază PostgreSQL + PostGIS separată, `roew_test`, pentru că golesc tabelele. Nu le rula pe baza de producție. Testele verifică doar că textul conexiunii conține „test”, deci protecția e slabă: folosește întotdeauna o bază separată.
+Testele rulează pe o bază PostgreSQL + PostGIS separată, `roew_test`, pentru că golesc tabelele. Nu le rula pe baza de producție. Ca protecție, testele pornesc doar dacă numele bazei (`DB_NUME`) se termină în `_test`; altfel se opresc înainte să se conecteze. Verificarea privește doar numele, deci nu denumi așa o bază cu date pe care vrei să le păstrezi.
 
 ```sh
 docker run -d --name roew-test -e POSTGRES_USER=roew -e POSTGRES_PASSWORD=parola-locala \
