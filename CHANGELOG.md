@@ -16,6 +16,7 @@ Cât timp versiunea începe cu `0.`, o versiune minoră (de exemplu 0.4.0) poate
 - `MQTT_JUDETE`: un senzor de situație în Home Assistant pentru fiecare județ ales; implicit gol (#5).
 - [docs/home-assistant.md](docs/home-assistant.md): exemple de notificări pentru raportări și, separat, pentru căderea surselor (#5).
 - Imagine Docker publicată la fiecare release: `ghcr.io/iarj/ro-ew`, amd64, cu atestare de proveniență. E opțională, prin `compose.imagine.yaml`; implicit imaginea se construiește local, ca până acum (#10).
+- `unelte/evaluare_judete.py`: compară alarmele pe județ din istoric cu mesajele RO-Alert, din care tu scrii un fișier de referință. Doar citește baza; regulile rămân neschimbate. Metoda e în [docs/evaluare.md](docs/evaluare.md) (#6).
 
 ### Schimbat
 

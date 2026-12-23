@@ -52,7 +52,7 @@ Pentru fiecare dintre cele 42 de județe se aplică aceleași reguli, cu distan�
 | `in_regiune` | obiect sub 170 km de județ |
 | `necunoscut`, `acoperire_redusa`, `fara_raportari` | ca la nivel național |
 
-**Evenimentele fără poziție** (intrările MAPA.UA `/countries`, comunicatele) se asociază județului numit în text. Dacă textul nu numește niciun județ, se asociază celor 8 județe de la granița cu Ucraina și R. Moldova: Maramureș, Satu Mare, Suceava, Botoșani, Iași, Vaslui, Galați, Tulcea. Regula e provizorie; lista se schimbă cu `JUDETE_GRANITA` (coduri NUTS separate prin virgulă).
+**Evenimentele fără poziție** (intrările MAPA.UA `/countries`, comunicatele) se asociază județului numit în text. Dacă textul nu numește niciun județ, se asociază celor 8 județe de la granița cu Ucraina și R. Moldova: Maramureș, Satu Mare, Suceava, Botoșani, Iași, Vaslui, Galați, Tulcea. Regula e provizorie; lista se schimbă cu `JUDETE_GRANITA` (coduri NUTS separate prin virgulă). Cum se verifică pe date reale: [evaluare.md](evaluare.md).
 
 ## Statutul raportării
 
