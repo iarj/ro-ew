@@ -23,18 +23,23 @@ Date geografice incluse
 ------------------------------------------------------------------------
 
 app/date/judete.geojson
-    Limitele celor 42 de județe (NUTS nivel 3, versiunea 2024), din setul GISCO NUTS
-    descărcat de la Eurostat: https://ec.europa.eu/eurostat/web/gisco/geodata/statistical-units
+    Limitele celor 42 de județe, derivate din două seturi de date deschise:
 
-    Limite administrative: © EuroGeographics
+    - „AU Unități administrative”, limitele localităților (UAT)
+      Agenția Națională de Cadastru și Publicitate Imobiliară (ANCPI)
+      https://open-data-ancpi.hub.arcgis.com, versiunea din 18 noiembrie 2026
+    - Registrul SIRUTA S1 2026: județul și codul NUTS al fiecărei localități, numele județelor
+      Institutul Național de Statistică (INS), https://data.gov.ro/dataset/siruta_s1-2026
+      preluat din https://github.com/romania/siruta
 
-    Condițiile Eurostat/GISCO pentru acest set de date:
-    - datele nu se folosesc în scopuri comerciale;
-    - sursa se menționează vizibil pe orice publicație tipărită sau electronică
-      care folosește datele (mesajul de mai sus).
-    Pentru uz comercial, condițiile se obțin de la EuroGeographics.
+    Ambele: Creative Commons Attribution 4.0 International (CC BY 4.0)
+    https://creativecommons.org/licenses/by/4.0/
 
-    Licența Apache-2.0 a proiectului nu se aplică acestui fișier.
+    Modificări: localitățile au fost unite pe județe, conturul a fost simplificat (abatere de cel mult
+    aproximativ 100 m), coordonatele au fost transformate din Stereo 70 în WGS 84.
+    Prelucrarea se poate reface cu unelte/judete.py. ANCPI și INS nu au verificat și nu susțin rezultatul.
+
+    Dacă redistribui fișierul, păstrează această mențiune.
 
 ------------------------------------------------------------------------
 Servicii folosite la rulare (nu sunt incluse în repo)

@@ -18,13 +18,14 @@ Coloana „Verificat” arată când au fost citite ultima dată condițiile pub
 | **MApN**, **IGSU** | pagini publice HTML | fără termeni pentru citire automată | 2026-12-16 |
 | **Poliția de Frontieră** | RSS oficial | | 2026-12-16 |
 | **OpenStreetMap**, tile-uri | din browserul utilizatorului | uzul intens (de exemplu o aplicație distribuită care folosește masiv tile-urile) e interzis fără acord; atribuire vizibilă. [Politica](https://operations.osmfoundation.org/policies/tiles/) | 2026-12-20 |
-| **GISCO**, limitele județelor | inclus în repo | necomercial; mențiunea „© EuroGeographics” vizibilă. Vezi [NOTICE](../NOTICE) | 2026-12-20 |
+| **ANCPI**, limitele localităților, din care sunt derivate județele | inclus în repo | CC BY 4.0, inclusiv comercial, cu atribuire și menționarea modificărilor. Vezi [NOTICE](../NOTICE) | 2026-12-23 |
+| **INS**, registrul SIRUTA (județul fiecărei localități) | folosit la prelucrare | CC BY 4.0. Vezi [NOTICE](../NOTICE) | 2026-12-23 |
 
 ### Ce înseamnă pentru tine
 
 - **Instalare personală**, în rețeaua ta: setările implicite respectă condițiile de mai sus.
 - **Instanță publică** (oricine o poate deschide): oprește cu `COLECTORI_DEZACTIVATI` sursele ale căror condiții nu le poți respecta, cere o cheie de la MAPA.UA, verifică dacă folosirea adsb.fi rămâne necomercială, folosește un furnizor de tile-uri potrivit pentru trafic public (`HARTA_URL` și `HARTA_ATRIBUIRE` în `.env`) și pune autentificare sau un proxy în fața aplicației.
-- **Uz comercial**: adsb.fi și datele GISCO nu permit uz comercial fără acord separat; MAPA.UA cere cheie.
+- **Uz comercial**: adsb.fi nu permite uz comercial; MAPA.UA cere cheie.
 - Setează `USER_AGENT` cu un contact, ca operatorii surselor să te poată anunța dacă ceva nu e în regulă.
 
 ## Proveniența: cine preia de la cine
@@ -50,6 +51,7 @@ Două surse cu aceeași origine nu se confirmă una pe alta. Originea fiecărei 
 | OpenSky | rezervă posibilă; limită zilnică de credite |
 | MeteoAlarm | preia de la ANM |
 | ANM GeoJSON | omite avertizările fără arii |
+| GISCO NUTS (limitele județelor până la 0.3) | nu permite uz comercial; înlocuit cu ANCPI în 0.4 |
 | GDELT | neverificat: limitat la teste |
 | DSU | aplicație JavaScript, fără API documentat |
 | `army.md`, `igsu.gov.md`, `dse.md` | protecție anti-bot; nu se ocolește |

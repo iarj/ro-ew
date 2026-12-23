@@ -38,9 +38,9 @@ Stare: versiunea 0.3.0. Proiect personal, întreținut în timpul liber. Vezi [C
 | `mapn`, `igsu` | site-urile oficiale | 300 s | pagini publice |
 | `frontiera` | RSS-ul Poliției de Frontieră | 600 s | RSS public |
 
-Harta de fundal vine implicit de la `tile.openstreetmap.org` (se schimbă cu `HARTA_URL`) și se supune [politicii de utilizare OSM](https://operations.osmfoundation.org/policies/tiles/). Limitele județelor: © EuroGeographics (vezi [NOTICE](NOTICE)).
+Harta de fundal vine implicit de la `tile.openstreetmap.org` (se schimbă cu `HARTA_URL`) și se supune [politicii de utilizare OSM](https://operations.osmfoundation.org/policies/tiles/). Limitele județelor: ANCPI, CC BY 4.0, prelucrate (vezi [NOTICE](NOTICE)).
 
-**Responsabilitatea ta:** fiecare instalare citește direct sursele, în numele celui care o rulează. Pentru uz personal, condițiile de mai sus sunt respectate cu setările implicite. Înainte să expui o instanță public sau să o folosești comercial, citește [docs/surse.md](docs/surse.md): MAPA.UA, adsb.fi, datele GISCO și tile-urile OSM au restricții pentru astfel de folosire.
+**Responsabilitatea ta:** fiecare instalare citește direct sursele, în numele celui care o rulează. Pentru uz personal, condițiile de mai sus sunt respectate cu setările implicite. Înainte să expui o instanță public sau să o folosești comercial, citește [docs/surse.md](docs/surse.md): MAPA.UA, adsb.fi și tile-urile OSM au restricții pentru astfel de folosire.
 
 ## Instalare cu Docker Compose
 
