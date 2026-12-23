@@ -13,6 +13,8 @@ Cât timp versiunea începe cu `0.`, o versiune minoră (de exemplu 0.4.0) poate
 - `COLECTORI_DEZACTIVATI` oprește colectoare din `.env`; implicit rulează toate (#11).
 - Situația `acoperire_redusa`: nu există raportări, dar o sursă critică e dezactivată. Apare în API, pe hartă, în istoric și în Home Assistant, doar dacă ai oprit o sursă critică (#11).
 - `/api/v1/stare` are câmpul `colectori_dezactivati`, iar `/api/v1/colectori`, câmpul `dezactivat` (#11).
+- `MQTT_JUDETE`: un senzor de situație în Home Assistant pentru fiecare județ ales; implicit gol (#5).
+- [docs/home-assistant.md](docs/home-assistant.md): exemple de notificări pentru raportări și, separat, pentru căderea surselor (#5).
 
 ### Schimbat
 
