@@ -6,9 +6,16 @@ Cât timp versiunea începe cu `0.`, o versiune minoră (de exemplu 0.4.0) poate
 
 ## [Nelansat]
 
+## [0.5.0] - 2026-12-24
+
+**La actualizare:** nu se schimbă baza de date și nici setările din `.env`. Vei primi mai multe alarme pentru Tulcea și „lângă graniță”, dacă folosești notificări.
+
+**Limită cunoscută:** unele ținte de deasupra Mării Negre nu apar în nicio sursă citită (#26).
+
 ### Schimbat
 
 - Mesajele Forțelor Aeriene UA despre sudul regiunii Odesa, fără localitate, nu se mai pierd: apar în listă, fără punct pe hartă, și pun Tulcea în `langa_judet` și România în `langa_granita` timp de 30 de minute. Aduc mai multe alarme: în măsurătoare, 5 în plus fără RO-Alert în 29 de zile (#31).
+- **Incompatibil**, doar dacă un program al tău folosește distanța: în API, `langa_granita` și `langa_judet` pot veni cu `cel_mai_apropiat_km` null, iar un eveniment din zona 1 poate să nu aibă poziție și distanță (#31).
 
 ### Reparat
 
@@ -73,6 +80,7 @@ Prima versiune publică. Funcțional, corespunde versiunii 0.3, nepublicate.
 
 0.1 și 0.2 nu au fost publicate. Pe scurt, 0.2 a adăugat auditul surselor, alertele pe raioane (Tryvoha), Armata Națională a R. Moldova, RSS-ul Poliției de Frontieră, statutul raportării și statistica de calitate a surselor.
 
-[Nelansat]: https://github.com/iarj/ro-ew/compare/v0.4.0...HEAD
+[Nelansat]: https://github.com/iarj/ro-ew/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/iarj/ro-ew/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/iarj/ro-ew/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/iarj/ro-ew/releases/tag/v0.3.0

@@ -59,9 +59,9 @@ ZONA2_KM = float(_t("ZONA2_KM", "170"))
 TTL_AERIAN_MIN = int(_t("TTL_AERIAN_MIN", "45"))
 SEISM_MAG_MIN = float(_t("SEISM_MAG_MIN", "3.0"))
 TELEGRAM_CANALE = [c.strip() for c in _t("TELEGRAM_CANALE", "kpszsu").split(",") if c.strip()]
-VERSIUNE = "0.4.0"
+VERSIUNE = "0.5.0"
 # Identifică aplicația față de surse. Cine rulează o instanță poate adăuga un contact, de exemplu
-# USER_AGENT="ro-ew/0.4.0 (+https://github.com/iarj/ro-ew; contact@exemplu.ro)".
+# USER_AGENT="ro-ew/0.5.0 (+https://github.com/iarj/ro-ew; contact@exemplu.ro)".
 USER_AGENT = _t("USER_AGENT", f"ro-ew/{VERSIUNE} (+https://github.com/iarj/ro-ew)")
 # Județele cu graniță cu Ucraina sau R. Moldova (coduri NUTS 2024). Primesc evenimentele fără poziție,
 # de exemplu intrările în spațiul aerian raportate de MAPA.UA, când textul nu numește un județ.
