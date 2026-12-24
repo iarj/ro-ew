@@ -122,6 +122,54 @@ async def test_mentiune_fara_mapa():
     assert (await stare.sinteza())["situatie"] == "langa_granita"
 
 
+@pytest.mark.parametrize("mesaj, zona", [
+    ("🏍 Реактивний БпЛА на південь Одещини з моря.", True),
+    ("🏍 Реактивні БпЛА курсом на південь Одещини з моря.", True),
+    ("🏍 Одещина: реактивний БпЛА на південь області з акваторії Чорного моря", True),
+    ("🏍 Реактивний БпЛА з Чорного моря - на південь Одещини, курсом на Вилкове.", False),  # are localitate
+    ("🏍 Реактивний БпЛА курсом на Південне на Одещину з моря.", False),  # Pivdenne e un oraș
+    ("🏍 Реактивний БпЛА на Піщанку на півдні Вінниччини з Одещини.", False),  # sudul altei regiuni
+    ("🏍 БпЛА з півдня Одещини на Миколаївщину", False),  # dinspre sud, nu spre sud
+    ("🏍 Одещина: БпЛА на південь від Подільська", False),  # la sud de un oraș din nordul regiunii
+    ("🏍 Одещина: реактивний БпЛА курсом на Затоку", False),
+    ("🏍 БпЛА на південь Миколаївської області", False),
+    ("🟢 Відбій загрози БпЛА: південь Одещини", False),
+    ("Погода на південь Одещини", False),
+])
+async def test_zona_fara_localitate(mesaj, zona):
+    assert (text.zona_mentionata(mesaj) is not None) == zona
+
+
+async def test_sudul_regiunii_odesa_alarmeaza_tulcea_fara_pozitie():
+    """Regula din #31: zonă de lângă graniță, fără punct inventat și fără efect asupra altor județe."""
+    pagina = http(pagina_telegram("🏍 Реактивний БпЛА на південь Одещини з моря."))
+    await colectori.telegram(pagina)
+    await colectori.telegram(pagina)  # recitirea nu dublează
+    m, = await ev("mentiune")
+    assert (m["geom"], m["zona"], m["distanta_km"], m["judete"]) == (None, 1, None, {"RO225": None})
+    assert m["titlu"] == "Dronă, mesaj despre sudul regiunii Odesa"
+    await stare.intretinere()
+    s = await stare.sinteza(["RO225", "RO224", "RO216"])
+    assert (s["situatie"], s["obiecte_langa_granita"], s["cel_mai_apropiat_km"]) == ("langa_granita", 1, None)
+    assert s["motive"] == [m["titlu"]]
+    assert {k: v["situatie"] for k, v in s["judete"].items()} == {
+        "RO225": "langa_judet", "RO224": "fara_raportari", "RO216": "fara_raportari"}
+    await db.interogare("UPDATE evenimente SET expira_la = now() - interval '1 second'")
+    await stare.intretinere()
+    assert (await stare.sinteza(["RO225"]))["judete"]["RO225"]["situatie"] == "fara_raportari"
+
+
+async def test_zona_fara_pozitie_langa_obiecte_cu_pozitie():
+    await colectori.mapa_obiecte(http(obiecte()))
+    inainte = await stare.sinteza(["RO225"])
+    await colectori.telegram(http(pagina_telegram("🏍 Реактивний БпЛА на південь Одещини з моря.")))
+    await stare.intretinere()
+    s = await stare.sinteza(["RO225"])
+    assert (await ev("mentiune"))[0]["stare"] == "activ", "fără poziție nu se corelează"
+    assert s["cel_mai_apropiat_km"] == inainte["cel_mai_apropiat_km"] is not None
+    assert s["obiecte_langa_granita"] == inainte["obiecte_langa_granita"] + 1
+
+
 async def test_telegram_pagina_goala():
     with pytest.raises(ValueError):
         await colectori.telegram(http({"text": "<html></html>"}))

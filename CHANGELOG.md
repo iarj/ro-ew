@@ -6,6 +6,10 @@ Cât timp versiunea începe cu `0.`, o versiune minoră (de exemplu 0.4.0) poate
 
 ## [Nelansat]
 
+### Schimbat
+
+- Mesajele Forțelor Aeriene UA despre sudul regiunii Odesa, fără localitate, nu se mai pierd: apar în listă, fără punct pe hartă, și pun Tulcea în `langa_judet` și România în `langa_granita` timp de 30 de minute. Aduc mai multe alarme: în măsurătoare, 5 în plus fără RO-Alert în 29 de zile (#31).
+
 ## [0.4.0] - 2026-12-23
 
 **La actualizare:** fă întâi un backup al bazei (vezi README). Prima pornire durează ceva mai mult: se actualizează PostGIS, se refac indexurile și se înlocuiesc limitele județelor. Setările din `.env` rămân valabile; toate variabilele noi sunt opționale.

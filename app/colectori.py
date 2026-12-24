@@ -213,18 +213,21 @@ async def _canal(http, canal):
     n = 0
     async with db.pool.connection() as c:
         for post, t, mesaj in await _mesaje(http, canal):
-            locuri = text.locuri_mentionate(mesaj)
-            if not locuri and not text.ROMANIA.search(mesaj):
+            locuri, zona = text.locuri_mentionate(mesaj), text.zona_mentionata(mesaj)
+            if not locuri and not zona and not text.ROMANIA.search(mesaj):
                 continue
             await db.salveaza_brut(c, f"telegram:{canal}", post, {"text": mesaj}, publicat=t)
             expira = t + timedelta(minutes=30)
             fel = text.subtip_mentiune(mesaj)
-            for nume, lat, lon in locuri:
+            tinte = [(nume, lat, lon, None) for nume, lat, lon in locuri]
+            if zona:  # lângă graniță, dar fără poziție: nu inventăm un punct pe hartă
+                tinte.append((zona[0], None, None, (1, None, None, {cod: None for cod in zona[1]})))
+            for nume, lat, lon, loc in tinte:
                 await db.salveaza_eveniment(
                     c, sursa=f"telegram_{canal}", id_extern=f"{post}#{nume}", tip="mentiune",
                     subtip=fel, titlu=f"{FELURI[fel]}, mesaj despre {nume}",
                     incredere="oficial_ua" if canal == "kpszsu" else "osint", publicat=t, observat=t,
-                    lat=lat, lon=lon, expira=expira, stare="activ" if expira > acum() else "expirat",
+                    lat=lat, lon=lon, loc=loc, expira=expira, stare="activ" if expira > acum() else "expirat",
                     referinta=f"https://t.me/{post}", detalii={"loc": nume, "text_original": mesaj[:300]})
                 n += 1
     return n

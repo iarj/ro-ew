@@ -28,6 +28,20 @@ def locuri_mentionate(text):
     return [(n, la, lo) for r, n, la, lo in LOCURI if re.search(r, text, re.I)]
 
 
+# Zone numite fără localitate: (nume, județele românești de lângă ele). Alese după măsurătoarea din #31.
+# Doar formulările măsurate: „на південь Одещини”, „на південь області”. „З півдня” (dinspre sud) nu e o destinație.
+_ODESA = re.compile(r"одещин|одеськ", re.I)
+_SUD = re.compile(r"\b(південь|півдні)\s+(одещин|одеськ|област)", re.I)
+SUDUL_ODESEI = ("sudul regiunii Odesa", ("RO225",))
+
+
+def zona_mentionata(text):
+    """Zona de lângă graniță dintr-un mesaj de amenințare care nu numește nicio localitate din LOCURI."""
+    if not AMENINTARE.search(text) or INCETARE.search(text) or locuri_mentionate(text):
+        return None
+    return SUDUL_ODESEI if _ODESA.search(text) and _SUD.search(text) else None
+
+
 def subtip_mentiune(text):
     t = text.lower()
     if "балістич" in t:

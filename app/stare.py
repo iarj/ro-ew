@@ -91,7 +91,8 @@ def clasifica(ev, critic, judet=None, dezactivate=()):
     ev: rânduri cu tip, subtip, titlu, zona, distanta_km, judete și recent (observat în ultimele 90 de minute).
     critic: sursele critice căzute; None = necunoscut (perioadă reconstruită).
     judet: None = nivel național (distanța până la graniță), altfel codul NUTS al județului.
-    dezactivate: sursele critice oprite din .env. Fără ele, lipsa raportărilor nu mai înseamnă „fără raportări”."""
+    dezactivate: sursele critice oprite din .env. Fără ele, lipsa raportărilor nu mai înseamnă „fără raportări”.
+    O mențiune poate avea zonă fără distanță: un mesaj despre o zonă de lângă graniță, fără localitate."""
     if judet is None:
         aeriene = [(e, e["zona"], e["distanta_km"]) for e in ev
                    if e["tip"] in ("aerian", "mentiune") and e["zona"] is not None]
@@ -100,14 +101,17 @@ def clasifica(ev, critic, judet=None, dezactivate=()):
     else:
         aeriene = []
         for e in ev:
-            km = (e["judete"] or {}).get(judet)
-            if e["tip"] in ("aerian", "mentiune") and km is not None and zona_km(km) is not None:
-                aeriene.append((e, zona_km(km), km))
+            if e["tip"] not in ("aerian", "mentiune") or judet not in (e["judete"] or {}):
+                continue
+            km = e["judete"][judet]
+            z = zona_km(km) if km is not None else e["zona"]
+            if z is not None:
+                aeriene.append((e, z, km))
         incalcari = [e for e in ev if e["tip"] == "incalcare_ro" and e["subtip"] != "urmari"
                      and judet in (e["judete"] or {})]
         moldova = [e for e in ev if e["tip"] == "comunicat" and e["subtip"] == "md" and e["recent"]
                    and judet in (e["judete"] or {})]
-    aeriene.sort(key=lambda x: (x[1], x[2]))
+    aeriene.sort(key=lambda x: (x[1], x[2] is None, x[2] or 0))
     zone = [z for _, z, _ in aeriene]
     cazute = critic or []
 
@@ -149,7 +153,7 @@ def clasifica(ev, critic, judet=None, dezactivate=()):
     if dezactivate:
         motive.append("surse critice dezactivate: " + ", ".join(dezactivate))
     return {"situatie": situatie, "motive": motive, "obiecte_aproape": sum(z <= 1 for z in zone),
-            "obiecte_regiune": len(aeriene), "cel_mai_apropiat_km": min((km for _, _, km in aeriene), default=None)}
+            "obiecte_regiune": len(aeriene), "cel_mai_apropiat_km": min((km for _, _, km in aeriene if km is not None), default=None)}
 
 
 async def evenimente_active():
