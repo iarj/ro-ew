@@ -28,7 +28,7 @@ Pragul de 170 km include orașul Odesa (aproximativ 150 km de graniță), cu o m
 | Situație | Când |
 |---|---|
 | `in_romania` | un obiect raportat în țară, sau o intrare în spațiul aerian raportată în ultimele 3 ore |
-| `langa_granita` | un obiect în zona 1 |
+| `langa_granita` | un obiect în zona 1, sau un mesaj despre [sudul regiunii Odesa](#mesaje-fără-localitate) din ultimele 30 de minute |
 | `in_regiune` | un obiect în zona 2, sau un incident în R. Moldova confirmat oficial în ultimele 90 de minute |
 | `necunoscut` | o sursă critică activă nu răspunde și nu există raportări |
 | `acoperire_redusa` | nu există raportări, sursele critice active răspund, dar cel puțin una e dezactivată din `.env` |
@@ -49,12 +49,23 @@ Pentru fiecare dintre cele 42 de județe se aplică aceleași reguli, cu distan�
 | Situație | Când |
 |---|---|
 | `in_judet` | obiect în județ |
-| `langa_judet` | obiect sub 30 km de județ |
+| `langa_judet` | obiect sub 30 km de județ; pentru Tulcea, și un mesaj despre [sudul regiunii Odesa](#mesaje-fără-localitate) |
 | `in_romania` | intrare în spațiul aerian raportată fără loc precis |
 | `in_regiune` | obiect sub 170 km de județ |
 | `necunoscut`, `acoperire_redusa`, `fara_raportari` | ca la nivel național |
 
 **Evenimentele fără poziție** (intrările MAPA.UA `/countries`, comunicatele) se asociază județelor numite în text; la comunicate se caută în textul complet. Dacă textul nu numește niciun județ, se asociază celor 8 județe de la granița cu Ucraina și R. Moldova: Maramureș, Satu Mare, Suceava, Botoșani, Iași, Vaslui, Galați, Tulcea. Regula e provizorie; lista se schimbă cu `JUDETE_GRANITA` (coduri NUTS separate prin virgulă). Cum se verifică pe date reale: [evaluare.md](evaluare.md).
+
+### Mesaje fără localitate
+
+Canalul Forțelor Aeriene UA anunță uneori doar zona: „БпЛА на південь Одещини з моря” (dronă spre sudul regiunii Odesa, dinspre mare). Un astfel de mesaj:
+
+- apare în listă și în istoric 30 de minute, ca orice mesaj, dar **fără punct pe hartă și fără distanță**: locul nu se cunoaște;
+- pune Tulcea în `langa_judet` și România în `langa_granita`. Celelalte județe nu se schimbă;
+- nu se corelează cu obiectele MAPA.UA, pentru că nu are poziție;
+- nu contează dacă mesajul numește și o localitate cunoscută de aplicație: atunci se folosește localitatea.
+
+Regula a fost aleasă după o măsurătoare pe 29 de zile ([#31](https://github.com/iarj/ro-ew/issues/31)): prinde 6 din 11 mesaje RO-Alert pentru Tulcea, față de 4 doar cu localitățile, cu prețul a 5 alarme în plus fără RO-Alert. Mesajele despre restul regiunii Odesa nu se folosesc: aduceau doar alarme în plus.
 
 ## Statutul raportării
 

@@ -103,6 +103,24 @@ async def test_comunicat_cu_judet_in_text():
     assert db.judete_fara_pozitie("meteo", "fără loc numit") is None
 
 
+async def test_zona_fara_pozitie_in_istoric_si_api():
+    """Un mesaj despre sudul regiunii Odesa (#31) apare în istoric, în API și în filtrul pe județ, dar nu pe hartă."""
+    t = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    mesaj = "🏍 Реактивний БпЛА на південь Одещини з моря."
+    await colectori.telegram(http({"text": f'<div class="tgme_widget_message" data-post="kpszsu/1"><div class="'
+                                           f'js-message_text">{mesaj}</div><time datetime="{t}"></time></div>'}))
+    await istoric.inregistreaza()
+    r = {x["judet"]: x for x in await db.interogare("SELECT * FROM istoric_situatie WHERE situatie LIKE 'langa%%'")}
+    assert {k: v["situatie"] for k, v in r.items()} == {None: "langa_granita", "RO225": "langa_judet"}
+    assert r["RO225"]["min_km"] is None and r["RO225"]["max_obiecte_aproape"] == 1
+    assert await istoric.inregistreaza() == 0, "aceeași situație nu creează o perioadă nouă"
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=main.app), base_url="http://test") as c:
+        e, = (await c.get("/api/v1/evenimente?judete=RO225")).json()
+        assert e["lat"] is None and e["zona"] == 1 and e["detalii"]["text_original"] == mesaj
+        assert (await c.get("/api/v1/evenimente?judete=RO224")).json() == []
+        assert (await c.get("/api/v1/evenimente.geojson")).json()["features"] == []
+
+
 async def test_comunicat_cauta_judetele_in_tot_textul():
     """Județul numit după primele 180 de caractere contează, iar textul complet nu ajunge în eveniment (#25)."""
     inceput = "Sistemul de supraveghere radar a detectat o țintă aeriană. " + "Două aeronave au decolat. " * 10

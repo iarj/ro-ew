@@ -178,10 +178,13 @@ async def salveaza_eveniment(c, *, sursa, id_extern, tip, titlu, incredere, obse
                              subtip=None, lat=None, lon=None, loc=None, publicat=None,
                              expira=None, stare="activ", detalii=None, referinta="", prima=None, text=None):
     """Inserează sau actualizează un eveniment. Un eveniment corelat rămâne corelat.
-    text: textul complet, în care se caută județele unui eveniment fără poziție; nu se salvează în eveniment."""
+    text: textul complet, în care se caută județele unui eveniment fără poziție; nu se salvează în eveniment.
+    loc: (zona, km, județ, județe) deja cunoscute; fără lat și lon, evenimentul are zonă, dar nu are poziție."""
     z = km = judet = judete = None
     if lat is not None and lon is not None:
         z, km, judet, judete = loc or await zona(c, lat, lon)
+    elif loc:
+        z, km, judet, judete = loc
     elif tip != "aeronava":
         d = detalii or {}
         judete = judete_fara_pozitie(tip, titlu, text, d.get("text_original"), d.get("zona"), d.get("titlu"))
