@@ -62,9 +62,24 @@ async def test_salveaza_doar_tintele_din_zona_2_si_doar_schimbarile():
     assert [(x["stare"], x["zona"]) for x in await observatii()] == [("activ", 1), ("lost", 1), ("activ", None)]
 
 
+async def test_lista_goala_neschimbata_nu_e_esec():
+    """DIMAP nu actualizează ora listei cât timp nu se schimbă nimic în ea (#32)."""
+    r = raspuns()
+    r["json"]["data"]["targets"].update(targets=[], timestamp=raspuns(minute=180)["json"]["timestamp"])
+    assert await colectori.dimap(http(r)) == 0
+
+
 async def test_raspuns_vechi_sau_schimbat_e_esec():
-    with pytest.raises(ValueError, match="date vechi"):
+    with pytest.raises(ValueError, match="răspuns vechi"):
         await colectori.dimap(http(raspuns(minute=20)))
+    blocat = raspuns()  # serverul răspunde, dar lista cu ținte nu se mai actualizează
+    blocat["json"]["data"]["targets"]["timestamp"] = raspuns(minute=20)["json"]["timestamp"]
+    with pytest.raises(ValueError, match="listă veche cu 3 ținte"):
+        await colectori.dimap(http(blocat))
+    gol_vechi = raspuns(minute=20)
+    gol_vechi["json"]["data"]["targets"]["targets"] = []
+    with pytest.raises(ValueError, match="răspuns vechi"):
+        await colectori.dimap(http(gol_vechi))
     with pytest.raises(KeyError):
         await colectori.dimap(http({"json": {"data": {}}}))
     assert await observatii() == []

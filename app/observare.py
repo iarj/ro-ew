@@ -9,6 +9,7 @@ from .stare import CORELARE_KM, CORELARE_MIN
 
 URMARIRE = timedelta(hours=2)  # cât timp se urmărește și în afara zonei 2 o țintă care a fost în ea
 PASTRARE_ZILE = 180
+VECHIME_MAX_S = 600
 AVERTISMENT = ("Date în observare: neconfirmate și nefolosite de aplicație. Operatorul DIMAP a mutat în trecut ținte în"
                " puncte aleatorii, unele pe teritoriul României.")
 
@@ -18,6 +19,10 @@ def _moment(s):
     if t.tzinfo is None:
         raise ValueError(f"oră fără fus: {s}")
     return t
+
+
+def _vechi(s):
+    return abs((datetime.now(timezone.utc) - _moment(s)).total_seconds()) > VECHIME_MAX_S
 
 
 async def salveaza(c, sursa, ident, lat, lon, observat, tip, stare, continut, cunoscuta):
@@ -43,9 +48,12 @@ async def salveaza(c, sursa, ident, lat, lon, observat, tip, stare, continut, cu
 async def dimap(raspuns):
     """O citire DIMAP (/api/polling). Întoarce numărul de ținte salvate."""
     d = raspuns["data"]["targets"]
-    vechime = abs((datetime.now(timezone.utc) - _moment(d["timestamp"])).total_seconds())
-    if vechime > 600:
-        raise ValueError(f"date vechi, timestamp={d['timestamp']}")
+    # Ora răspunsului se schimbă la fiecare câteva secunde; ora listei, doar când se schimbă lista (#32).
+    if _vechi(raspuns["timestamp"]):
+        raise ValueError(f"răspuns vechi, timestamp={raspuns['timestamp']}")
+    # O listă goală poate rămâne neschimbată ore întregi. Una cu ținte care nu se mai mișcă e o problemă a sursei.
+    if d["targets"] and _vechi(d["timestamp"]):
+        raise ValueError(f"listă veche cu {len(d['targets'])} ținte, timestamp={d['timestamp']}")
     n = 0
     async with db.pool.connection() as c:
         cunoscute = {r["id_extern"] for r in await (await c.execute(
