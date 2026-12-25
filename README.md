@@ -5,7 +5,7 @@ Avertizare timpurie din surse publice pentru zona de graniță a României. Apli
 > **Date OSINT neconfirmate. Aplicația nu înlocuiește RO-Alert și nu se folosește ca singură sursă pentru decizii de siguranță.**
 > O hartă goală nu înseamnă că e sigur: unele obiecte nu sunt raportate deloc, iar sursele pot întârzia sau cădea.
 
-Stare: versiunea 0.4.0. Proiect personal, întreținut în timpul liber. Vezi [CHANGELOG.md](CHANGELOG.md).
+Stare: versiunea 0.5.0. Proiect personal, întreținut în timpul liber. Vezi [CHANGELOG.md](CHANGELOG.md).
 
 ## Ce face
 
@@ -73,7 +73,7 @@ Apoi folosește comenzile obișnuite, fără `--build`: `docker compose up -d`. 
 Imaginea are o atestare GitHub, care arată că a fost construită de workflow-ul acestui repo, din commit-ul versiunii. O verifici cu [GitHub CLI](https://cli.github.com/):
 
 ```sh
-gh attestation verify oci://ghcr.io/iarj/ro-ew:0.4.0 --repo iarj/ro-ew
+gh attestation verify oci://ghcr.io/iarj/ro-ew:0.5.0 --repo iarj/ro-ew
 ```
 
 ### Pe un server Debian sau Ubuntu

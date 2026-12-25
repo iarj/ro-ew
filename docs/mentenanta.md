@@ -49,7 +49,7 @@ Versiunile urmează [SemVer](https://semver.org/): `MAJOR.MINOR.PATCH`. Cât tim
 Pași:
 
 1. Deschide un PR „Versiunea X.Y.Z” care:
-   - schimbă `VERSIUNE` în `app/config.py`, versiunea imaginii în `compose.imagine.yaml` și linia „Stare” din `README.md`;
+   - schimbă `VERSIUNE` în `app/config.py`, versiunea imaginii în `compose.imagine.yaml`, linia „Stare” și comanda `gh attestation verify` din `README.md`;
    - mută conținutul din `## [Nelansat]` într-o secțiune nouă `## [X.Y.Z] - AAAA-LL-ZZ` în `CHANGELOG.md` și actualizează linkurile de la final.
 2. Merge, după ce testele trec.
 3. Pe GitHub: **Releases** → **Draft a new release** → **Choose a tag** → scrii `vX.Y.Z` → **Create new tag**, ținta (**Target**) `main`. Titlul: `ro-ew X.Y.Z`. La descriere, apasă **Generate release notes** sau copiază secțiunea din CHANGELOG. **Publish release**.
