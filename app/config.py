@@ -77,5 +77,7 @@ ADSB_RAZA_MN = numar("ADSB_RAZA_MN", "140", 1, 250, int)
 COLECTORI_DEZACTIVATI = [c.strip() for c in _t("COLECTORI_DEZACTIVATI").split(",") if c.strip()]
 # Surse doar în observare: se salvează și se compară, fără efect asupra situației. Se verifică în colectori.py.
 SURSE_OBSERVARE = [c.strip().lower() for c in _t("SURSE_OBSERVARE").split(",") if c.strip()]
+# Sursele în observare ale căror ținte apar și pe hartă, separat. Tot fără efect asupra situației.
+OBSERVARE_PE_HARTA = [c.strip().lower() for c in _t("OBSERVARE_PE_HARTA").split(",") if c.strip()]
 # Județele cu senzor propriu în Home Assistant (coduri NUTS). Codurile se verifică în mqtt.py.
 MQTT_JUDETE = [c.strip().upper() for c in _t("MQTT_JUDETE").split(",") if c.strip()]

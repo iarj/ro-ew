@@ -6,6 +6,11 @@ Cât timp versiunea începe cu `0.`, o versiune minoră (de exemplu 0.4.0) poate
 
 ## [Nelansat]
 
+### Adăugat
+
+- `OBSERVARE_PE_HARTA=dimap` arată pe harta live și țintele DIMAP, cu alt semn și într-o listă separată. Nu schimbă situația, istoricul sau Home Assistant. Implicit e gol: harta rămâne ca până acum (#3).
+- `/api/v1/observare`: țintele de acum ale surselor arătate pe hartă (#3).
+
 ## [0.5.0] - 2026-12-24
 
 **La actualizare:** nu se schimbă baza de date și nici setările din `.env`. Vei primi mai multe alarme pentru Tulcea și „lângă graniță”, dacă folosești notificări.

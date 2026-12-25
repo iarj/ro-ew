@@ -1,5 +1,6 @@
-"""Surse în observare: ce raportează se salvează și se compară cu MAPA.UA, dar nu ajunge pe hartă, în situație,
-în istoric sau în Home Assistant. Datele stau în tabela lor, observatii, pe care regulile nu o citesc."""
+"""Surse în observare: ce raportează se salvează și se compară cu MAPA.UA, dar nu ajunge în situație, în istoric sau
+în Home Assistant. Pe hartă apare doar la cerere (OBSERVARE_PE_HARTA), separat de evenimente. Datele stau în tabela
+lor, observatii, pe care regulile nu o citesc."""
 from datetime import datetime, timedelta, timezone
 
 from psycopg.types.json import Jsonb
@@ -10,7 +11,8 @@ from .stare import CORELARE_KM, CORELARE_MIN
 URMARIRE = timedelta(hours=2)  # cât timp se urmărește și în afara zonei 2 o țintă care a fost în ea
 PASTRARE_ZILE = 180
 VECHIME_MAX_S = 600
-AVERTISMENT = ("Date în observare: neconfirmate și nefolosite de aplicație. Operatorul DIMAP a mutat în trecut ținte în"
+PE_HARTA_MIN = 3  # o țintă care nu mai e în răspuns, sau a cărei sursă a căzut, dispare de pe hartă după 3 minute
+AVERTISMENT = ("Date în observare: neconfirmate, nu schimbă situația raportată. Operatorul DIMAP a mutat în trecut ținte în"
                " puncte aleatorii, unele pe teritoriul României.")
 
 
@@ -73,6 +75,18 @@ async def dimap(raspuns):
 
 async def curatenie():
     await db.interogare("DELETE FROM observatii WHERE vazut_la < now() - make_interval(days => %s)", (PASTRARE_ZILE,))
+
+
+async def acum(surse):
+    """Ultima poziție a țintelor din zona 2 care sunt încă în răspunsul surselor, pentru hartă."""
+    return await db.interogare(
+        """SELECT * FROM (
+             SELECT DISTINCT ON (sursa, id_extern) sursa, id_extern AS id, tip, stare, observat_la, vazut_la, zona,
+                    distanta_km, ST_Y(geom) AS lat, ST_X(geom) AS lon
+             FROM observatii WHERE sursa = ANY(%s) AND vazut_la > now() - make_interval(mins => %s)
+             ORDER BY sursa, id_extern, id DESC) t
+           WHERE zona IS NOT NULL AND observat_la > now() - make_interval(mins => %s)
+           ORDER BY distanta_km, sursa, id""", (sorted(surse), PE_HARTA_MIN, config.TTL_AERIAN_MIN))
 
 
 async def compara(sursa, ore):

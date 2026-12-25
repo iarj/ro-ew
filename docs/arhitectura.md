@@ -25,7 +25,7 @@ Aplicația e un singur proces asincron. La pornire (`app/main.py`, `viata`):
 | `app/surse.py` | registrul surselor: fel și origine; calculul statutului raportării |
 | `app/db.py` | conexiunile, calculul zonei și al distanțelor până la județe, salvarea evenimentelor |
 | `app/stare.py` | expirarea, corelarea, curățenia, situația raportată (`sinteza`) |
-| `app/observare.py` | sursele în observare: salvarea în `observatii` și comparația cu MAPA.UA |
+| `app/observare.py` | sursele în observare: salvarea în `observatii` și comparația cu MAPA.UA și țintele arătate separat pe hartă |
 | `app/istoric.py` | înregistrarea perioadelor de stare și reconstruirea istoricului |
 | `app/mqtt.py` | publicarea în Home Assistant prin MQTT Discovery |
 | `app/main.py` | API-ul și paginile web |
@@ -62,7 +62,7 @@ Fiecare colector:
 | `colectori` | starea fiecărui colector și dacă e dezactivat |
 | `evenimente_istoric` | versiunile evenimentelor, scrise de trigger |
 | `istoric_situatie` | perioadele de stare, pentru România și pe județ |
-| `observatii` | țintele surselor în observare; regulile, harta și istoricul nu o citesc |
+| `observatii` | țintele surselor în observare; regulile și istoricul nu o citesc; harta, doar cu `OBSERVARE_PE_HARTA` |
 
 Schema se aplică la fiecare pornire, cu `IF NOT EXISTS`: o versiune nouă adaugă ce lipsește fără să șteargă date.
 

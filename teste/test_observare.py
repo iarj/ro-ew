@@ -132,6 +132,51 @@ async def test_comparatia_cu_mapa_ua():
     assert r["obiecte_mapa_ua"] == zona2 >= r["obiecte_mapa_ua_si_la_sursa"] >= 1
 
 
+async def api(cale):
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=main.app), base_url="http://test") as c:
+        return (await c.get(cale)).json()
+
+
+async def test_pe_harta_e_oprit_implicit():
+    assert config.OBSERVARE_PE_HARTA == [] and colectori.valideaza_pe_harta([], {"dimap"}) == frozenset()
+    await colectori.dimap(http(raspuns()))
+    r = await api("/api/v1/observare")
+    assert r["surse"] == [] and r["tinte"] == []
+
+
+async def test_pe_harta_doar_ultima_pozitie_si_doar_tintele_de_acum(monkeypatch):
+    monkeypatch.setattr(colectori, "PE_HARTA", frozenset({"dimap"}))
+    await colectori.dimap(http(raspuns()))
+    await colectori.dimap(http(raspuns(lat=45.45)))
+    r = await api("/api/v1/observare")
+    t, = r["tinte"]
+    assert r["surse"] == ["dimap"] and "puncte aleatorii" in r["avertisment"]
+    assert (t["sursa"], t["id"], t["tip"], t["zona"], t["lat"]) == ("dimap", "t-aproape", "shahed", 1, 45.45)
+    await colectori.dimap(http(raspuns(lat=49.0, lng=33.0)))  # a ieșit din zona 2: nu rămâne la poziția veche
+    assert (await api("/api/v1/observare"))["tinte"] == []
+    await colectori.dimap(http(raspuns()))
+    await db.interogare("UPDATE observatii SET vazut_la = now() - interval '4 minutes'")  # dispărută sau sursă căzută
+    assert (await api("/api/v1/observare"))["tinte"] == []
+
+
+async def test_pe_harta_nu_arata_o_tinta_nevazuta_de_mult(monkeypatch):
+    """Sursa o păstrează în listă, dar nu a mai observat-o: aceeași limită ca la obiectele MAPA.UA."""
+    monkeypatch.setattr(colectori, "PE_HARTA", frozenset({"dimap"}))
+    veche = (datetime.now(timezone.utc) - timedelta(minutes=config.TTL_AERIAN_MIN + 5)).isoformat()
+    await colectori.dimap(http(raspuns(lastSeen=veche)))
+    assert len(await observatii()) == 1 and (await api("/api/v1/observare"))["tinte"] == []
+
+
+async def test_pe_harta_nu_schimba_situatia_si_evenimentele(monkeypatch):
+    inainte = await stare.sinteza(["RO225"])
+    monkeypatch.setattr(colectori, "PE_HARTA", frozenset({"dimap"}))
+    await colectori.dimap(http(raspuns(lat=45.18, lng=28.8)))  # în Tulcea
+    assert (await api("/api/v1/observare"))["tinte"][0]["zona"] == 0
+    assert await stare.sinteza(["RO225"]) == inainte and inainte["situatie"] == "fara_raportari"
+    assert await api("/api/v1/evenimente") == []
+    assert (await api("/api/v1/evenimente.geojson"))["features"] == []
+
+
 async def test_curatenia_sterge_dupa_180_de_zile():
     await colectori.dimap(http(raspuns()))
     await observare.curatenie()
@@ -141,7 +186,12 @@ async def test_curatenia_sterge_dupa_180_de_zile():
     assert await observatii() == []
 
 
-async def test_nume_gresit_opreste_pornirea():
+@pytest.mark.parametrize("env, variabila, nume", [
+    ({"SURSE_OBSERVARE": "dimapp"}, "SURSE_OBSERVARE", "dimapp"),
+    ({"OBSERVARE_PE_HARTA": "dimap"}, "OBSERVARE_PE_HARTA", "dimap"),  # pe hartă, dar nu e citită
+    ({"SURSE_OBSERVARE": "dimap", "OBSERVARE_PE_HARTA": "dimapp"}, "OBSERVARE_PE_HARTA", "dimapp"),
+])
+async def test_nume_gresit_opreste_pornirea(env, variabila, nume):
     r = subprocess.run([sys.executable, "-c", "import app.main"], capture_output=True, text=True,
-                       cwd=os.path.dirname(os.path.dirname(__file__)), env={**os.environ, "SURSE_OBSERVARE": "dimapp"})
-    assert r.returncode == 1 and "„dimapp”" in r.stderr and "SURSE_OBSERVARE" in r.stderr and "Traceback" not in r.stderr
+                       cwd=os.path.dirname(os.path.dirname(__file__)), env={**os.environ, **env})
+    assert r.returncode == 1 and f"„{nume}”" in r.stderr and variabila in r.stderr and "Traceback" not in r.stderr
