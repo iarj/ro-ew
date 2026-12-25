@@ -8,6 +8,7 @@ Cât timp versiunea începe cu `0.`, o versiune minoră (de exemplu 0.4.0) poate
 
 ### Adăugat
 
+- `SURSE_OPTIONALE=xydessa_live` citește un canal neoficial din Odesa. Un mesaj despre o țintă spre Vâlcov, Chilia, Izmail sau Reni pune Tulcea în `langa_judet` 30 de minute. În măsurătoare: 9 din 13 mesaje RO-Alert precedate de un mesaj, față de 6, cu 6 episoade în plus fără RO-Alert. Implicit e oprit (#26).
 - `OBSERVARE_PE_HARTA=dimap` arată pe harta live și țintele DIMAP, cu alt semn și într-o listă separată. Nu schimbă situația, istoricul sau Home Assistant. Implicit e gol: harta rămâne ca până acum (#3).
 - `/api/v1/observare`: țintele de acum ale surselor arătate pe hartă (#3).
 

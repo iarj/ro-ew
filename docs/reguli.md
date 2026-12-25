@@ -67,6 +67,16 @@ Canalul Forțelor Aeriene UA anunță uneori doar zona: „БпЛА на пів�
 
 Regula a fost aleasă după o măsurătoare pe 29 de zile ([#31](https://github.com/iarj/ro-ew/issues/31)): prinde 6 din 11 mesaje RO-Alert pentru Tulcea, față de 4 doar cu localitățile, cu prețul a 5 alarme în plus fără RO-Alert. Mesajele despre restul regiunii Odesa nu se folosesc: aduceau doar alarme în plus.
 
+### Canalul xydessa_live
+
+Oprit implicit; se pornește cu `SURSE_OPTIONALE=xydessa_live`. E un canal neoficial din Odesa, care scrie scurt, în rusă, în timpul zborului: „летит на Вилково” (zboară spre Vâlcov).
+
+- Contează doar mesajele care numesc Izmail, Reni, Chilia, Vâlcov, Bolgrad sau Tatarbunar și descriu o țintă sau o mișcare. Știrile de trafic și încetările se exclud. Celelalte mesaje nu se salvează.
+- Efectul e cel al unui mesaj al Forțelor Aeriene UA despre aceeași localitate, timp de 30 de minute: `langa_judet` pentru județele la sub 30 km, `in_regiune` pentru cele la sub 170 km.
+- Statutul e `osint_neconfirmat`. Nu confirmă MAPA.UA sau Forțele Aeriene UA, pentru că nu îi știm sursa.
+
+Regula a fost aleasă după o măsurătoare pe 30 de zile ([#26](https://github.com/iarj/ro-ew/issues/26)): împreună cu Forțele Aeriene UA prinde 9 din 13 mesaje RO-Alert pentru Tulcea, față de 6, cu prețul a 6 episoade în plus fără RO-Alert. Filtrul a fost ales pe aceleași mesaje, deci în viitor poate merge mai slab.
+
 ## Statutul raportării
 
 Câmpul `evaluare` din API. Se calculează din sursele evenimentului (`app/surse.py`):

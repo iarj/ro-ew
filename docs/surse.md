@@ -13,6 +13,7 @@ Coloana „Verificat” arată când au fost citite ultima dată condițiile pub
 | **Tryvoha** `/api/v1/alerts` | fără cheie | CC BY 4.0, inclusiv comercial, cu atribuire; 120 de cereri pe minut | 2026-12-16 |
 | **alerts.in.ua** `/v1/alerts/active.json` | token personal, prin formular | 8–10 cereri pe minut, cel mult 12 | 2026-12-16 |
 | **Telegram** `t.me/s/<canal>` | pagină publică, fără cont | nu e un API documentat; structura paginii se poate schimba | 2026-12-16 |
+| **Telegram** `t.me/s/xydessa_live`, oprit implicit | pagină publică, fără cont | canal neoficial, fără condiții găsite | 2026-12-25 |
 | **DIMAP** `api.dimap.live/api/polling`, doar în observare | fără cheie | fără termeni publicați; operatorul a indicat adresa pentru integrări și preferă o citire la 5 secunde, iar mentenantul are acordul lui pentru ro-ew. Aplicația citește la 60 de secunde. Acordul nu e o licență pentru date: pentru o instanță publică sau comercială întreabă operatorul | 2026-12-23 |
 | **ANM**, avertizări XML | fără cheie | CC BY 4.0 (portalul de date deschise) | 2026-12-16 |
 | **EMSC** FDSN | fără cheie | | 2026-12-16 |
@@ -37,6 +38,7 @@ Două surse cu aceeași origine nu se confirmă una pe alta. Originea fiecărei 
 |---|---|---|
 | MAPA.UA `/countries` | canale Telegram; fiecare eveniment are canalul și mesajul | documentat și observat |
 | MAPA.UA `/current` | surse deschise; câmpul `channel` e gol la obiecte | documentat general, neverificabil pe obiect |
+| `xydessa_live` | canal anonim; un mesaj pomenește un „sistem mesh” | necunoscut. Până la proba contrarie se consideră aceeași origine ca MAPA.UA |
 | DIMAP | observatori și canale Telegram | comunicat mentenantului; în răspuns nu se vede, pe țintă, din care vine. Până atunci se consideră aceeași origine ca MAPA.UA |
 | Tryvoha | „surse deschise”; alertele sunt declarate pe raion | documentat general |
 | alerts.in.ua | nedeclarat | necunoscut |
