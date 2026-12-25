@@ -485,6 +485,17 @@ def valideaza_observare(nume):
 IN_OBSERVARE = valideaza_observare(config.SURSE_OBSERVARE)
 
 
+def valideaza_pe_harta(nume, in_observare):
+    """O sursă care nu e citită ar lăsa harta goală, ca și cum nu ar raporta nimic."""
+    if gresite := [n for n in nume if n not in in_observare]:
+        raise config.EroareConfigurare(
+            "OBSERVARE_PE_HARTA", f"conține „{gresite[0]}”, care nu e în SURSE_OBSERVARE")
+    return frozenset(nume)
+
+
+PE_HARTA = valideaza_pe_harta(config.OBSERVARE_PE_HARTA, IN_OBSERVARE)
+
+
 def valideaza_dezactivati(nume):
     """Un nume greșit oprește pornirea; altfel sursa pe care administratorul o crede oprită ar rula în continuare."""
     if gresite := [n for n in nume if n not in COLECTORI]:

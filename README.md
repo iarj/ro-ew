@@ -121,9 +121,10 @@ Totul se configurează în `.env`. După o modificare: `docker compose up -d`.
 | `ADSB_LAT`, `ADSB_LON`, `ADSB_RAZA_MN` | `45.2`, `28.8`, `140` | cercul în care se caută aeronave militare: centrul în grade și raza în mile marine (1–250) |
 | `COLECTORI_DEZACTIVATI` | gol | colectoare oprite, separate prin virgulă (numele din tabelul [Surse](#surse)); vezi mai jos |
 | `SURSE_OBSERVARE` | gol | surse care se salvează și se compară, fără efect asupra situației; valoare posibilă: `dimap` (vezi mai jos) |
+| `OBSERVARE_PE_HARTA` | gol | sursele în observare arătate și pe hartă, separat, fără efect asupra situației; trebuie să fie și în `SURSE_OBSERVARE` |
 | `USER_AGENT` | `ro-ew/<versiune> (+https://github.com/iarj/ro-ew)` | cum se prezintă aplicația surselor; recomandat: adaugă un contact |
 
-O valoare greșită la variabilele `HARTA_…`, `ADSB_…`, `COLECTORI_DEZACTIVATI`, `SURSE_OBSERVARE` și `MQTT_JUDETE` oprește pornirea; motivul apare în `docker compose logs app`.
+O valoare greșită la variabilele `HARTA_…`, `ADSB_…`, `COLECTORI_DEZACTIVATI`, `SURSE_OBSERVARE`, `OBSERVARE_PE_HARTA` și `MQTT_JUDETE` oprește pornirea; motivul apare în `docker compose logs app`.
 
 ### Oprirea unor surse
 
@@ -135,7 +136,14 @@ O valoare greșită la variabilele `HARTA_…`, `ADSB_…`, `COLECTORI_DEZACTIVA
 
 ### Surse în observare
 
-`SURSE_OBSERVARE=dimap` pornește citirea DIMAP, o dată pe minut. Țintele aflate la sub 170 km de România se salvează separat, 180 de zile, și se compară cu MAPA.UA. **Nu apar pe hartă și nu schimbă situația, istoricul sau senzorii din Home Assistant**, nici când sursa cade.
+`SURSE_OBSERVARE=dimap` pornește citirea DIMAP, o dată pe minut. Țintele aflate la sub 170 km de România se salvează separat, 180 de zile, și se compară cu MAPA.UA. **Nu schimbă situația, istoricul sau senzorii din Home Assistant**, nici când sursa cade.
+
+Implicit nu apar nici pe hartă. Cu `OBSERVARE_PE_HARTA=dimap`, harta live arată țintele de acum:
+
+- au un semn cu contur întrerupt și o listă separată, „În observare”, nu se amestecă cu evenimentele;
+- situația de deasupra poate rămâne „Fără raportări”, deși se vede o țintă: DIMAP nu intră în calcul;
+- aceeași dronă poate apărea de două ori, o dată de la MAPA.UA și o dată de la DIMAP;
+- o țintă dispare la aproximativ 3 minute după ce iese din răspunsul DIMAP sau după ce sursa cade.
 
 Comparația e la `/api/v1/observare/dimap?ore=24`:
 
@@ -180,6 +188,7 @@ Documentația interactivă e la `/docs`.
 | `/api/v1/harta` | adresa și atribuirea hărții de fundal |
 | `/api/v1/granita.geojson` | granița României |
 | `/api/v1/colectori` | starea fiecărei surse; `sanatos` e `null` pentru cele dezactivate |
+| `/api/v1/observare` | țintele de acum ale surselor din `OBSERVARE_PE_HARTA`; nu fac parte din situație |
 | `/api/v1/observare/dimap?ore=24` | ce a raportat o sursă în observare, comparat cu MAPA.UA; nu face parte din situație |
 | `/api/v1/calitate?ore=72` | întârzierea pe sursă și procentul de reușită |
 | `/healthz` | starea serviciului |

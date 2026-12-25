@@ -14,11 +14,14 @@ ul { list-style:none; padding:0; }
 #nivel.fara_raportari { background:#2f5d73; } #nivel.in_regiune { background:#8a5a00; } #nivel.langa_granita { background:#b3261e; } #nivel.in_romania { background:#7d0d4c; } #nivel.acoperire_redusa { background:#5f5596; }
 #motive, #alerte { margin-top:10px; } #motive li { margin-bottom:4px; }
 .nota, small { color:var(--slab); font-size:13px; } .nota { margin-top:10px; }
-#lista li { background:var(--card); border:1px solid var(--linie); border-radius:8px; padding:10px 12px; margin-bottom:8px; overflow-wrap:anywhere; }
-#lista small { display:block; margin-top:4px; } #lista button { font:inherit; color:inherit; text-align:left; background:none; border:0; padding:0; cursor:pointer; }
-#lista button:focus-visible { outline:2px solid #2b78c5; outline-offset:3px; }
+.lista li { background:var(--card); border:1px solid var(--linie); border-radius:8px; padding:10px 12px; margin-bottom:8px; overflow-wrap:anywhere; }
+.lista small { display:block; margin-top:4px; } .lista button { font:inherit; color:inherit; text-align:left; background:none; border:0; padding:0; cursor:pointer; }
+.lista button:focus-visible { outline:2px solid #2b78c5; outline-offset:3px; }
 a { color:#1f66ad; } @media (prefers-color-scheme:dark) { a { color:#8bbdf0; } }
 #surse li { display:flex; justify-content:space-between; gap:12px; padding:4px 0; } #surse .cazut { color:#b3261e; font-weight:600; } #surse .oprit { color:var(--slab); }
 @media (prefers-color-scheme:dark) { #surse .cazut { color:#ff9a92; } }
 .semn { display:grid; place-items:center; border-radius:50%; color:#fff; font:700 12px system-ui; border:2px solid #fff; }
+/* Țintele în observare: contur întrerupt, ca să nu semene cu evenimentele aplicației. */
+.semn.observare { width:26px; height:26px; background:#fff; color:#4a4f9c; border:2px dashed #4a4f9c; }
+.nota + .lista { margin-top:10px; }
 @media (max-width:760px) { body { grid-template:45dvh 1fr / 1fr; } aside { border-left:0; border-top:1px solid var(--linie); } }

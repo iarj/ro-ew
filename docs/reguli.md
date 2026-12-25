@@ -38,7 +38,7 @@ Sursele critice sunt colectoarele MAPA.UA (`mapa_obiecte`, `mapa_incalcari_ro`).
 
 **Surse dezactivate** (`COLECTORI_DEZACTIVATI`): o sursă oprită intenționat nu e „căzută”, deci nu dă `necunoscut`. Dar nici nu a fost verificată, deci lipsa raportărilor nu devine `fara_raportari`. Motivele numesc sursele critice oprite, oricare ar fi situația. O sursă care nu e critică, oprită, nu schimbă situația.
 
-**Surse în observare** (`SURSE_OBSERVARE`): datele lor și căderea lor nu schimbă nicio situație.
+**Surse în observare** (`SURSE_OBSERVARE`): datele lor și căderea lor nu schimbă nicio situație, nici când țintele lor apar pe hartă (`OBSERVARE_PE_HARTA`).
 
 **Alertele aeriene** (Tryvoha, alerts.in.ua) se afișează separat și nu schimbă situația: descriu un raion întreg, nu poziția unui obiect.
 

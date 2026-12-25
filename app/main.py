@@ -204,6 +204,13 @@ async def api_trasee(de_la: datetime | None = None, pana_la: datetime | None = N
          "properties": {"id": r["id"], "titlu": r["titlu"], "puncte": r["puncte"]}} for r in randuri]}
 
 
+@app.get("/api/v1/observare")
+async def api_observare_acum():
+    """Țintele de acum ale surselor din OBSERVARE_PE_HARTA, pentru hartă. Nu fac parte din situație sau evenimente."""
+    surse = sorted(colectori.PE_HARTA)
+    return {"surse": surse, "avertisment": observare.AVERTISMENT, "tinte": await observare.acum(surse) if surse else []}
+
+
 @app.get("/api/v1/observare/{sursa}")
 async def api_observare(sursa: str, ore: int = Query(24, ge=1, le=24 * 31)):
     """Ce a raportat o sursă în observare, comparat cu MAPA.UA. Nu face parte din situație."""

@@ -66,6 +66,8 @@ DIMAP e oprit implicit și se pornește cu `SURSE_OBSERVARE=dimap`. Datele nu in
 - **Poziții mutate.** În [august 2026](https://t.me/di_ukraine/316), operatorul a confirmat că un algoritm de securitate a mutat ținte în puncte aleatorii, unele pe teritoriul României. Un astfel de punct ar da un `in_romania` fals. Nu știm dacă țintele mutate sunt marcate în răspuns.
 - **Origine parțial comună cu MAPA.UA.** DIMAP folosește observatori și canale Telegram, iar răspunsul nu spune din care vine o țintă. Două surse cu aceeași origine nu se confirmă una pe alta.
 
+Cu `OBSERVARE_PE_HARTA=dimap`, țintele apar și pe harta live, marcate separat. O țintă pusă în România are mențiunea că poziția poate fi mutată de sursă.
+
 Decizia dacă intră în situație se ia în [#3](https://github.com/iarj/ro-ew/issues/3), după date din mai multe atacuri, comparate cu MAPA.UA și cu mesajele RO-Alert ([evaluare.md](evaluare.md)).
 
 ## Cum se auditează o sursă nouă
