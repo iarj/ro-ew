@@ -188,6 +188,8 @@ async def test_curatenia_sterge_dupa_180_de_zile():
 
 @pytest.mark.parametrize("env, variabila, nume", [
     ({"SURSE_OBSERVARE": "dimapp"}, "SURSE_OBSERVARE", "dimapp"),
+    ({"SURSE_OPTIONALE": "xydesa"}, "SURSE_OPTIONALE", "xydesa"),
+    ({"TELEGRAM_CANALE": "kpszsu,Xydessa_live"}, "TELEGRAM_CANALE", "xydessa_live"),  # ar fi citit cu altă regulă
     ({"OBSERVARE_PE_HARTA": "dimap"}, "OBSERVARE_PE_HARTA", "dimap"),  # pe hartă, dar nu e citită
     ({"SURSE_OBSERVARE": "dimap", "OBSERVARE_PE_HARTA": "dimapp"}, "OBSERVARE_PE_HARTA", "dimapp"),
 ])

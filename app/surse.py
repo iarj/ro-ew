@@ -9,6 +9,7 @@ SURSE = {
     "mapa_ua_tari": ("MAPA.UA, pe țări", "agregator", "telegram-ua"),
     "dimap": ("DIMAP, doar în observare", "agregator", "telegram-ua"),  # și observatori, fără să se vadă pe țintă; vezi docs/surse.md
     "telegram_kpszsu": ("Forțele Aeriene UA", "oficial_ua", "telegram-ua"),
+    "telegram_xydessa_live": ("xydessa_live, canal neoficial", "osint", "telegram-ua"),  # origine necunoscută; vezi docs/surse.md
     "tryvoha": ("Tryvoha", "agregator", "alerte-ua"),
     "alerts_in_ua": ("alerts.in.ua", "agregator", "alerte-ua"),
     "adsb_fi": ("adsb.fi", "instrument", "adsb"),

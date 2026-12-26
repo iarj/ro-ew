@@ -75,6 +75,8 @@ ADSB_LON = numar("ADSB_LON", "28.8", -180, 180)
 ADSB_RAZA_MN = numar("ADSB_RAZA_MN", "140", 1, 250, int)
 # Colectoare oprite, după nume. Numele se verifică în colectori.py, unde e lista lor.
 COLECTORI_DEZACTIVATI = [c.strip() for c in _t("COLECTORI_DEZACTIVATI").split(",") if c.strip()]
+# Surse oprite implicit, care intră în situație când sunt pornite. Numele se verifică în colectori.py.
+SURSE_OPTIONALE = [c.strip().lower() for c in _t("SURSE_OPTIONALE").split(",") if c.strip()]
 # Surse doar în observare: se salvează și se compară, fără efect asupra situației. Se verifică în colectori.py.
 SURSE_OBSERVARE = [c.strip().lower() for c in _t("SURSE_OBSERVARE").split(",") if c.strip()]
 # Sursele în observare ale căror ținte apar și pe hartă, separat. Tot fără efect asupra situației.

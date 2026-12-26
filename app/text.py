@@ -42,9 +42,25 @@ def zona_mentionata(text):
     return SUDUL_ODESEI if _ODESA.search(text) and _SUD.search(text) else None
 
 
+# Canalul xydessa_live (#26): mesaje scurte în rusă, despre ținte în zbor, amestecate cu știri locale și de trafic.
+# Doar cele 6 localități măsurate. Mișcarea sau ținta trebuie numită, altfel „traseul Odesa–Reni” ar da alarmă.
+_LOCURI_RU = {"Izmail": r"измаил|ізмаїл", "Reni": r"\bрен[иі]\b", "Chilia": r"кили[яюий]|кілі[яїюй]", "Vâlcov": r"вилков",
+              "Bolgrad": r"болград", "Tatarbunar": r"татарбунар"}
+_IN_ZBOR_RU = re.compile(r"летит|летят|лета|залет|долет|полет|курс|в сторону|направлен|шахед|мопед|реакт|штрих|бпла|дрон"
+                         r"|геран|высот|ракет|ланцет", re.I)
+_ALTCEVA_RU = re.compile(r"отбой|чисто|трасс|\bфур|дтп|машин|паром|вчера|пострадал|график", re.I)
+
+
+def locuri_xydessa(text):
+    """Localitățile de lângă graniță dintr-un mesaj xydessa_live despre o țintă în zbor."""
+    if not _IN_ZBOR_RU.search(text) or _ALTCEVA_RU.search(text):
+        return []
+    return [(n, la, lo) for _, n, la, lo in LOCURI if n in _LOCURI_RU and re.search(_LOCURI_RU[n], text, re.I)]
+
+
 def subtip_mentiune(text):
     t = text.lower()
-    if "балістич" in t:
+    if "балістич" in t or "баллистич" in t:
         return "missile_ballistic"
     if "каб" in t or "авіабомб" in t:
         return "bomb"

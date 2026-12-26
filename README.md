@@ -32,6 +32,7 @@ Stare: versiunea 0.5.0. Proiect personal, întreținut în timpul liber. Vezi [C
 | `mapa_incalcari_ro` | MAPA.UA `/countries` | 120 s | la fel |
 | `alerte_ua` | [Tryvoha](https://tryvoha.online/), sau [alerts.in.ua](https://alerts.in.ua/) cu token | 60 s | Tryvoha: CC BY 4.0; alerts.in.ua: token personal |
 | `telegram` | pagina publică `t.me/s/kpszsu` (Forțele Aeriene UA) | 90 s | pagină publică, nu API; se poate schimba oricând |
+| `xydessa_live` | pagina publică `t.me/s/xydessa_live`, canal neoficial din Odesa, **oprit implicit** ([detalii](#surse-opționale)) | 60 s | la fel |
 | `armata_md` | pagina publică `t.me/s/MDNationalArmy` | 120 s | la fel |
 | `adsb_militar` | [adsb.fi](https://adsb.fi/) | 90 s | doar uz personal, necomercial; citare și link spre adsb.fi |
 | `anm` | ANM, avertizări XML | 300 s | CC BY 4.0 |
@@ -120,11 +121,12 @@ Totul se configurează în `.env`. După o modificare: `docker compose up -d`.
 | `HARTA_URL`, `HARTA_ATRIBUIRE` | OpenStreetMap | harta de fundal: adresa, cu `{z}`, `{x}` și `{y}`, și atribuirea furnizorului (vezi mai jos) |
 | `ADSB_LAT`, `ADSB_LON`, `ADSB_RAZA_MN` | `45.2`, `28.8`, `140` | cercul în care se caută aeronave militare: centrul în grade și raza în mile marine (1–250) |
 | `COLECTORI_DEZACTIVATI` | gol | colectoare oprite, separate prin virgulă (numele din tabelul [Surse](#surse)); vezi mai jos |
+| `SURSE_OPTIONALE` | gol | surse oprite implicit, care intră în situație când le pornești; valoare posibilă: `xydessa_live` (vezi mai jos) |
 | `SURSE_OBSERVARE` | gol | surse care se salvează și se compară, fără efect asupra situației; valoare posibilă: `dimap` (vezi mai jos) |
 | `OBSERVARE_PE_HARTA` | gol | sursele în observare arătate și pe hartă, separat, fără efect asupra situației; trebuie să fie și în `SURSE_OBSERVARE` |
 | `USER_AGENT` | `ro-ew/<versiune> (+https://github.com/iarj/ro-ew)` | cum se prezintă aplicația surselor; recomandat: adaugă un contact |
 
-O valoare greșită la variabilele `HARTA_…`, `ADSB_…`, `COLECTORI_DEZACTIVATI`, `SURSE_OBSERVARE`, `OBSERVARE_PE_HARTA` și `MQTT_JUDETE` oprește pornirea; motivul apare în `docker compose logs app`.
+O valoare greșită la variabilele `HARTA_…`, `ADSB_…`, `COLECTORI_DEZACTIVATI`, `SURSE_OPTIONALE`, `SURSE_OBSERVARE`, `OBSERVARE_PE_HARTA` și `MQTT_JUDETE` oprește pornirea; motivul apare în `docker compose logs app`.
 
 ### Oprirea unor surse
 
@@ -133,6 +135,14 @@ O valoare greșită la variabilele `HARTA_…`, `ADSB_…`, `COLECTORI_DEZACTIVA
 - `mapa_obiecte` și `mapa_incalcari_ro` sunt surse critice. Dacă oprești una și nu există raportări, situația devine `acoperire_redusa`, nu `fara_raportari` (vezi [docs/reguli.md](docs/reguli.md#situația-raportată-românia)).
 - Cu `alerte_ua` oprit, harta spune că alertele nu se citesc, iar senzorul din Home Assistant devine `unknown`. Alertele deja active se închid la pornire.
 - Celelalte evenimente deja colectate expiră normal.
+
+### Surse opționale
+
+`SURSE_OPTIONALE=xydessa_live` pornește citirea unui canal public de Telegram din Odesa, o dată pe minut. **Schimbă situația și trimite mai multe alarme**: un mesaj despre o țintă spre Vâlcov, Chilia, Izmail sau Reni pune Tulcea în `langa_judet` 30 de minute ([regula](docs/reguli.md#canalul-xydessa_live)).
+
+- Câștigul: într-o lună, 9 din 13 mesaje RO-Alert pentru Tulcea precedate de un mesaj, față de 6 doar cu Forțele Aeriene UA. Costul: 6 episoade în plus fără RO-Alert.
+- Canalul e neoficial și anonim. Poate greși, își poate schimba stilul sau se poate opri.
+- Pagina arată localitatea și linkul, nu textul mesajului, care are des limbaj vulgar.
 
 ### Surse în observare
 

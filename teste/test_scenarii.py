@@ -8,7 +8,7 @@ import httpx
 import pytest
 import pytest_asyncio
 
-from app import colectori, db, stare, text
+from app import colectori, config, db, stare, text
 from app.surse import evalueaza
 
 DATE = Path(__file__).parent / "date"
@@ -168,6 +168,73 @@ async def test_zona_fara_pozitie_langa_obiecte_cu_pozitie():
     assert (await ev("mentiune"))[0]["stare"] == "activ", "fără poziție nu se corelează"
     assert s["cel_mai_apropiat_km"] == inainte["cel_mai_apropiat_km"] is not None
     assert s["obiecte_langa_granita"] == inainte["obiecte_langa_granita"] + 1
+
+
+@pytest.mark.parametrize("mesaj, locuri", [
+    ("летит на Вилково", ["Vâlcov"]),
+    ("юг, два реактива с моря, курс Вилково, высота 1000", ["Vâlcov"]),
+    ("первый подлетает к Измаилу, второй в сторону Килии", ["Izmail", "Chilia"]),
+    ("шахед, курс Рени", ["Reni"]),
+    ("реактив через Татарбунары на Болград", ["Bolgrad", "Tatarbunar"]),
+    ("На трассе Одесса-Рени слетела фура", []),
+    ("В Измаиле на площади загорелась машина", []),
+    ("Паром в Измаиле, новый график, курс билетов вырос", []),
+    ("Отбой, летели на Вилково", []),
+    ("Вилково", []),  # fără mișcare sau țintă
+    ("шахед с моря, курс Затока", []),
+    ("шахед, курс Черноморск", []),  # localitate cunoscută de kpszsu, dar nemăsurată aici
+    ("шахед у Григоренинского", []),  # „рени” doar ca literele unui alt cuvânt
+])
+async def test_xydessa_localitati(mesaj, locuri):
+    assert [n for n, _, _ in text.locuri_xydessa(mesaj)] == locuri
+
+
+async def test_xydessa_alarmeaza_tulcea_fara_sa_arate_textul():
+    """Regula din #26: ca la un mesaj al Forțelor Aeriene despre aceeași localitate, dar neoficial."""
+    pagina = http(pagina_telegram("шахед летит на Вилково", post="xydessa_live/1"))
+    await colectori.xydessa_live(pagina)
+    await colectori.xydessa_live(pagina)  # recitirea nu dublează
+    m, = await ev("mentiune")
+    assert (m["titlu"], m["incredere"], m["zona"]) == ("Dronă, mesaj despre Vâlcov", "osint", 1)
+    assert m["detalii"] == {"loc": "Vâlcov"}
+    r, = await db.interogare("SELECT referinta FROM eveniment_surse")
+    assert r["referinta"] == "https://t.me/xydessa_live/1"
+    await stare.intretinere()
+    s = await stare.sinteza(["RO225", "RO216"])
+    assert s["situatie"] == "langa_granita" and s["judete"]["RO225"]["situatie"] == "langa_judet"
+    assert s["judete"]["RO216"]["situatie"] != "langa_judet"
+    await db.interogare("UPDATE evenimente SET expira_la = now() - interval '1 second'")
+    await stare.intretinere()
+    assert (await stare.sinteza(["RO225"]))["judete"]["RO225"]["situatie"] == "fara_raportari"
+
+
+async def test_xydessa_nu_pastreaza_mesajele_fara_legatura():
+    for i, mesaj in enumerate(["На трассе Одесса-Рени дтп", "шахед, курс Затока", "улетел к румынам"]):
+        await colectori.xydessa_live(http(pagina_telegram(mesaj, post=f"xydessa_live/{i}")))
+    assert await ev() == [] and await db.interogare("SELECT 1 FROM brut") == []
+
+
+async def test_xydessa_mesaj_vechi_nu_alarmeaza():
+    await colectori.xydessa_live(http(pagina_telegram("шахед летит на Вилково", minute=31, post="xydessa_live/1")))
+    assert (await ev("mentiune"))[0]["stare"] == "expirat"
+    assert (await stare.sinteza())["situatie"] == "fara_raportari"
+
+
+async def test_xydessa_nu_confirma_celelalte_surse():
+    assert evalueaza([{"sursa": "telegram_xydessa_live"}])["statut"] == "osint_neconfirmat"
+    assert evalueaza([{"sursa": "telegram_xydessa_live"}, {"sursa": "mapa_ua"}])["statut"] == "osint_neconfirmat"
+    assert evalueaza([{"sursa": "telegram_xydessa_live"}, {"sursa": "telegram_kpszsu"}])["statut"] == "declaratie_oficiala_ua"
+
+
+async def test_xydessa_oprit_implicit_si_dispare_cand_il_opresti(monkeypatch):
+    assert config.SURSE_OPTIONALE == [] and "xydessa_live" not in colectori.COLECTORI
+    monkeypatch.setitem(colectori.COLECTORI, "xydessa_live", colectori.OPTIONALE["xydessa_live"])
+    assert "xydessa_live" in await colectori.pregateste()
+    r, = await db.interogare("SELECT critic, observare FROM colectori WHERE nume = 'xydessa_live'")
+    assert r == {"critic": False, "observare": False}
+    monkeypatch.delitem(colectori.COLECTORI, "xydessa_live")
+    assert "xydessa_live" not in await colectori.pregateste()
+    assert await db.interogare("SELECT 1 FROM colectori WHERE nume = 'xydessa_live'") == []
 
 
 async def test_telegram_pagina_goala():

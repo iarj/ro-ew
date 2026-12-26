@@ -182,6 +182,9 @@ async def alerte_in_ua(http):
 
 # --- Telegram, pagina publică a canalului -------------------------------------------------------
 
+XYDESSA = "xydessa_live"
+
+
 async def telegram(http):
     total, erori = 0, []
     for canal in config.TELEGRAM_CANALE:
@@ -213,8 +216,11 @@ async def _canal(http, canal):
     n = 0
     async with db.pool.connection() as c:
         for post, t, mesaj in await _mesaje(http, canal):
-            locuri, zona = text.locuri_mentionate(mesaj), text.zona_mentionata(mesaj)
-            if not locuri and not zona and not text.ROMANIA.search(mesaj):
+            if canal == XYDESSA:
+                locuri, zona = text.locuri_xydessa(mesaj), None
+            else:
+                locuri, zona = text.locuri_mentionate(mesaj), text.zona_mentionata(mesaj)
+            if not locuri and not zona and (canal == XYDESSA or not text.ROMANIA.search(mesaj)):
                 continue
             await db.salveaza_brut(c, f"telegram:{canal}", post, {"text": mesaj}, publicat=t)
             expira = t + timedelta(minutes=30)
@@ -223,14 +229,22 @@ async def _canal(http, canal):
             if zona:  # lângă graniță, dar fără poziție: nu inventăm un punct pe hartă
                 tinte.append((zona[0], None, None, (1, None, None, {cod: None for cod in zona[1]})))
             for nume, lat, lon, loc in tinte:
+                detalii = {"loc": nume}
+                if canal != XYDESSA:  # textul lui, adesea vulgar, nu se afișează; rămâne linkul
+                    detalii["text_original"] = mesaj[:300]
                 await db.salveaza_eveniment(
                     c, sursa=f"telegram_{canal}", id_extern=f"{post}#{nume}", tip="mentiune",
                     subtip=fel, titlu=f"{FELURI[fel]}, mesaj despre {nume}",
                     incredere="oficial_ua" if canal == "kpszsu" else "osint", publicat=t, observat=t,
                     lat=lat, lon=lon, loc=loc, expira=expira, stare="activ" if expira > acum() else "expirat",
-                    referinta=f"https://t.me/{post}", detalii={"loc": nume, "text_original": mesaj[:300]})
+                    referinta=f"https://t.me/{post}", detalii=detalii)
                 n += 1
     return n
+
+
+async def xydessa_live(http):
+    """Canal neoficial din Odesa (#26). Colector separat: căderea lui nu ascunde starea canalului Forțelor Aeriene."""
+    return await _canal(http, XYDESSA)
 
 
 # --- Armata Națională a Republicii Moldova ------------------------------------------------------
@@ -471,6 +485,22 @@ COLECTORI = {
 }
 
 
+# Surse oprite implicit; se pornesc din SURSE_OPTIONALE și intră în situație ca oricare alta. Nu pot fi critice.
+OPTIONALE = {"xydessa_live": (xydessa_live, 60, False)}
+
+
+def valideaza_optionale(nume, canale=()):
+    if gresite := [n for n in nume if n not in OPTIONALE]:
+        raise config.EroareConfigurare(
+            "SURSE_OPTIONALE", f"conține „{gresite[0]}”, care nu e o sursă opțională. Nume valide: {', '.join(OPTIONALE)}")
+    if XYDESSA in [c.lower() for c in canale]:  # ar fi citit cu regulile pentru ucraineană
+        raise config.EroareConfigurare("TELEGRAM_CANALE", f"conține „{XYDESSA}”, care se pornește din SURSE_OPTIONALE")
+    return frozenset(nume)
+
+
+COLECTORI |= {n: OPTIONALE[n] for n in sorted(valideaza_optionale(config.SURSE_OPTIONALE, config.TELEGRAM_CANALE))}
+
+
 # Surse în observare, oprite implicit; se pornesc din SURSE_OBSERVARE. Nu pot fi critice.
 OBSERVARE = {"dimap": (dimap, 60, False)}
 
@@ -514,6 +544,8 @@ async def pregateste():
             """INSERT INTO colectori (nume, interval_s, critic, dezactivat) VALUES (%s, %s, %s, %s)
                ON CONFLICT (nume) DO UPDATE SET interval_s = EXCLUDED.interval_s, critic = EXCLUDED.critic,
                    dezactivat = EXCLUDED.dezactivat""", (nume, interval, critic, nume in DEZACTIVATI))
+    # O sursă opțională oprită nu lasă în urmă un colector care pare căzut.
+    await db.interogare("DELETE FROM colectori WHERE nume = ANY(%s)", ([n for n in OPTIONALE if n not in COLECTORI],))
     # O sursă scoasă din observare nu lasă în urmă un colector care pare căzut. Datele ei rămân.
     await db.interogare("DELETE FROM colectori WHERE observare AND nume <> ALL(%s)", (list(IN_OBSERVARE),))
     for nume in sorted(IN_OBSERVARE):
