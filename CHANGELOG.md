@@ -6,6 +6,12 @@ Cât timp versiunea începe cu `0.`, o versiune minoră (de exemplu 0.4.0) poate
 
 ## [Nelansat]
 
+## [0.6.0] - 2026-12-27
+
+**La actualizare:** nu se schimbă baza de date. Cu `.env` neschimbat, harta, situația și alarmele rămân ca la 0.5.0; ambele funcții noi se pornesc din `.env`.
+
+**Limită cunoscută:** unele ținte de deasupra Mării Negre nu apar în nicio sursă citită, nici cu `xydessa_live` pornit (#26).
+
 ### Adăugat
 
 - `SURSE_OPTIONALE=xydessa_live` citește un canal neoficial din Odesa. Un mesaj despre o țintă spre Vâlcov, Chilia, Izmail sau Reni pune Tulcea în `langa_judet` 30 de minute. În măsurătoare: 9 din 13 mesaje RO-Alert precedate de un mesaj, față de 6, cu 6 episoade în plus fără RO-Alert. Implicit e oprit (#26).
@@ -86,7 +92,8 @@ Prima versiune publică. Funcțional, corespunde versiunii 0.3, nepublicate.
 
 0.1 și 0.2 nu au fost publicate. Pe scurt, 0.2 a adăugat auditul surselor, alertele pe raioane (Tryvoha), Armata Națională a R. Moldova, RSS-ul Poliției de Frontieră, statutul raportării și statistica de calitate a surselor.
 
-[Nelansat]: https://github.com/iarj/ro-ew/compare/v0.5.0...HEAD
+[Nelansat]: https://github.com/iarj/ro-ew/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/iarj/ro-ew/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/iarj/ro-ew/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/iarj/ro-ew/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/iarj/ro-ew/releases/tag/v0.3.0
