@@ -133,15 +133,20 @@ async def _versiuni_reconstruite(c, pana_la):
                 "SELECT colectat_la, continut FROM brut WHERE sursa = 'mapa_ua' AND id_extern = %s ORDER BY colectat_la",
                 (id_extern,))).fetchall()
         if pozitii:
+            romania = {}
+            detalii = {k: v for k, v in (e["detalii"] or {}).items()
+                       if k not in ("in_romania_din", "romania_neconfirmata")}
             for p in pozitii:
                 o = p["continut"]
                 vazut = col_mod.din_unix(o["last_seen"])
                 expira = vazut + timedelta(minutes=config.TTL_AERIAN_MIN)
-                z, km, _, judete = await db.zona(c, o["lat"], o["lon"])
+                (z, km, _, judete), romania = col_mod.confirma_romania(
+                    await db.zona(c, o["lat"], o["lon"]), o["last_seen"], romania.get("in_romania_din"))
                 versiuni.append({**baza, "eveniment_id": e["id"], "inregistrat_la": p["colectat_la"],
                                  "titlu": col_mod._titlu_mapa(o), "subtip": o.get("subkind") or o["kind"],
                                  "lat": o["lat"], "lon": o["lon"], "zona": z, "distanta_km": km, "judete": judete,
                                  "observat_la": vazut, "expira_la": expira,
+                                 "detalii": {**detalii, **romania},
                                  "stare": "activ" if o["status"] == "active" and expira > p["colectat_la"]
                                  else "inchis"})
         else:
@@ -235,7 +240,7 @@ async def _reconstruieste(c, de_la, pana_la):
     await _salveaza_versiuni(c, await _versiuni_reconstruite(c, pana_la))
     versiuni = await (await c.execute(
         """SELECT eveniment_id, inregistrat_la, tip, subtip, titlu, stare, zona, distanta_km, judete,
-                  observat_la, expira_la FROM evenimente_istoric
+                  observat_la, expira_la, detalii FROM evenimente_istoric
            WHERE inregistrat_la < %s AND tip = ANY(%s) ORDER BY inregistrat_la, id""",
         (pana_la, list(stare.TIPURI_SITUATIE)))).fetchall()
     chei = [None] + await coduri_judete()

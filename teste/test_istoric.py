@@ -81,9 +81,47 @@ async def test_judete_pentru_obiect():
 
 
 async def test_obiect_in_judet():
-    await colectori.mapa_obiecte(http(un_obiect(lat=45.18, lon=28.80)))  # în județul Tulcea
+    for minute in (3, 2):  # în județul Tulcea, observat de două ori
+        await colectori.mapa_obiecte(http(un_obiect(lat=45.18, lon=28.80, minute=minute)))
     s = await stare.sinteza([TULCEA])
     assert s["situatie"] == "in_romania" and s["judete"][TULCEA]["situatie"] == "in_judet"
+
+
+async def test_pozitie_in_romania_neconfirmata():
+    """O poziție în România contează doar după o a doua observare, mai nouă, tot în România (#6)."""
+    async def citeste(raspuns):
+        await colectori.mapa_obiecte(http(raspuns))
+        s = await stare.sinteza([TULCEA, BOTOSANI])
+        return s["situatie"], s["judete"][TULCEA]["situatie"], s
+    afara, inauntru = {"lat": 45.40, "lon": 29.59}, {"lat": 45.18, "lon": 28.80}
+    langa, in_tara = ("langa_granita", "langa_judet"), ("in_romania", "in_judet")
+
+    prima = un_obiect(**afara, minute=9)
+    assert (await citeste(prima))[:2] == langa
+    mutata = {"json": {**prima["json"], "objects": [{**prima["json"]["objects"][0], **inauntru}]}}
+    *r, s = await citeste(mutata)
+    assert tuple(r) == langa, "poziție schimbată, același last_seen"
+    assert s["motive"][0].endswith("(poziție în România, neconfirmată)") and s["cel_mai_apropiat_km"] is None
+    assert s["judete"][BOTOSANI]["situatie"] == "fara_raportari"
+    e, = await db.interogare("SELECT zona, distanta_km, judet, judete, ST_Y(geom) AS lat, detalii FROM evenimente")
+    assert (e["zona"], e["distanta_km"], e["judet"], e["judete"][TULCEA], e["lat"]) == (1, None, None, None, 45.18)
+    assert e["judete"]["RO224"] > 0, "celelalte județe își păstrează distanța"
+    assert (await citeste(mutata))[:2] == langa, "o recitire nu confirmă"
+
+    noua = un_obiect(**inauntru, minute=6)
+    assert (await citeste(noua))[:2] == in_tara
+    assert (await citeste(noua))[:2] == in_tara, "odată confirmată, rămâne"
+    e, = await db.interogare("SELECT judet, detalii FROM evenimente")
+    assert e["judet"] == "Tulcea" and "romania_neconfirmata" not in e["detalii"]
+
+    assert (await citeste(un_obiect(**afara, minute=4)))[:2] == langa
+    assert (await citeste(un_obiect(**inauntru, minute=2)))[:2] == langa, "după ieșire o ia de la capăt"
+
+
+async def test_prima_pozitie_direct_in_romania():
+    await colectori.mapa_obiecte(http(un_obiect(lat=45.65, lon=25.60)))  # Brașov, departe de graniță
+    s = await stare.sinteza([BRASOV])
+    assert s["situatie"] == "langa_granita" and s["judete"][BRASOV]["situatie"] == "langa_judet", "alarma pornește"
 
 
 async def test_intrare_fara_loc_merge_la_judetele_de_granita():
@@ -182,8 +220,9 @@ async def test_istoricul_noteaza_acoperirea_redusa():
 
 async def test_reconstruire_din_datele_0_2():
     """Simulează o bază 0.2: evenimente și brut din trecut, fără versiuni și fără coloana judete."""
-    await colectori.mapa_obiecte(http(un_obiect(minute=1)))
-    await colectori.mapa_obiecte(http(un_obiect(lat=45.18, lon=28.80, minute=0)))  # apoi în țară
+    await colectori.mapa_obiecte(http(un_obiect(minute=2)))
+    for minute in (1, 0):  # apoi în țară, observat de două ori
+        await colectori.mapa_obiecte(http(un_obiect(lat=45.18, lon=28.80, minute=minute)))
     acum = datetime.now(timezone.utc)
     await db.interogare("""UPDATE brut SET colectat_la = colectat_la - interval '3 hours' + (id || ' min')::interval,
                                continut = jsonb_set(continut, '{last_seen}', to_jsonb((continut->>'last_seen')::bigint - 10800))""")
@@ -200,7 +239,8 @@ async def test_reconstruire_din_datele_0_2():
     assert await istoric.reconstruieste() > 0
     assert await istoric.reconstruieste() == 0, "rulează o singură dată"
     v = await versiuni()
-    assert v and all(x["reconstruit"] for x in v) and [x["stare"] for x in v] == ["activ", "activ", "expirat"]
+    assert v and all(x["reconstruit"] for x in v) and [x["stare"] for x in v] == ["activ"] * 3 + ["expirat"]
+    assert [x["zona"] for x in v] == [1, 1, 0, 0], "reconstruirea folosește aceeași regulă"
     nat = await db.interogare("SELECT * FROM istoric_situatie WHERE judet IS NULL AND reconstruit ORDER BY inceput")
     assert [r["situatie"] for r in nat][1:3] == ["langa_granita", "in_romania"]
     assert all(r["colectori_cazuti"] is None for r in nat), "starea surselor nu se cunoaște"

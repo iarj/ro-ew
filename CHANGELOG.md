@@ -6,6 +6,11 @@ Cât timp versiunea începe cu `0.`, o versiune minoră (de exemplu 0.4.0) poate
 
 ## [Nelansat]
 
+### Schimbat
+
+- O țintă MAPA.UA cu poziția în România dă `in_romania` și `in_judet` doar după o a doua observare, tot în România. Până atunci dă `langa_granita` și `langa_judet`, cu mențiunea „poziție în România, neconfirmată”: sursa mută uneori ținte fără să le fi văzut din nou. Dacă ai notificări doar pentru `in_romania` sau `in_judet`, ele vin mai târziu (#6).
+- **Incompatibil**, doar dacă un program al tău folosește distanța: pentru o astfel de țintă, `distanta_km` și `judet` sunt null, deși evenimentul are poziție (#6).
+
 ## [0.6.0] - 2026-12-27
 
 **La actualizare:** nu se schimbă baza de date. Cu `.env` neschimbat, harta, situația și alarmele rămân ca la 0.5.0; ambele funcții noi se pornesc din `.env`.

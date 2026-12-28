@@ -125,7 +125,7 @@ function deseneazaBanda(ist, f) {
     const nume = (p.judet ? SITUATIE_JUDET : SITUATIE)[p.situatie] ?? p.situatie;
     const sfarsit = new Date(Math.max(new Date(p.sfarsit), new Date(p.inceput).getTime() + 30e3));
     const detalii = [`<strong>${esc(nume)}</strong>`, `${esc(ora(p.inceput))} – ${esc(ora(sfarsit))}`];
-    if (p.obiecte_regiune) detalii.push(`obiecte: ${p.obiecte_regiune}, cel mai apropiat ${Math.round(p.cel_mai_apropiat_km ?? 0)} km`);
+    if (p.obiecte_regiune) detalii.push(`obiecte: ${p.obiecte_regiune}` + (p.cel_mai_apropiat_km == null ? "" : `, cel mai apropiat ${Math.round(p.cel_mai_apropiat_km)} km`));
     if (p.motive?.length) detalii.push(p.motive.map(esc).join("<br>"));
     if (p.reconstruit) detalii.push("<em>Reconstruit din datele salvate; starea surselor nu se cunoaște.</em>");
     else if (p.colectori_cazuti?.length) detalii.push("Surse căzute: " + esc(p.colectori_cazuti.join(", ")));
@@ -192,7 +192,7 @@ function deseneazaEvenimente(ev, trasee) {
       const b = el("button", e.titlu); b.onclick = () => { harta.setView([e.lat, e.lon], 9); marcaj.openPopup(); }; li.append(b);
     } else li.append(el("span", e.titlu));
     if (e.detalii?.text_original) li.append(el("small", "„" + e.detalii.text_original + "”"));
-    const loc = e.distanta_km == null ? "" : e.distanta_km === 0 ? ` · în țară${e.judet ? ", " + e.judet : ""}` : ` · ${Math.round(e.distanta_km)} km de graniță`;
+    const loc = e.detalii?.romania_neconfirmata ? " · poziție în România, neconfirmată" : e.distanta_km == null ? "" : e.distanta_km === 0 ? ` · în țară${e.judet ? ", " + e.judet : ""}` : ` · ${Math.round(e.distanta_km)} km de graniță`;
     li.append(el("small", `${numeTip} · ${ora(e.observat_la)} · ${STARE_EV[e.stare] ?? e.stare}${loc}`, "meta"));
     const ale = interval.judete.filter((c) => e.judete && c in e.judete)
       .map((c) => numeJudet[c] + (e.judete[c] == null ? " (fără loc)" : ` ${Math.round(e.judete[c])} km`));

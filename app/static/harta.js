@@ -22,7 +22,8 @@ fetch("/api/v1/granita.geojson").then((r) => r.json()).then((g) => {
 
 function descriere(e) {
   const p = [TIPURI[e.tip]?.[0] ?? e.tip, ora(e.observat_la)];
-  if (e.distanta_km != null) p.push(e.distanta_km === 0 ? `în țară${e.judet ? ", " + e.judet : ""}` : `${Math.round(e.distanta_km)} km de graniță`);
+  if (e.detalii?.romania_neconfirmata) p.push("poziție în România, neconfirmată");
+  else if (e.distanta_km != null) p.push(e.distanta_km === 0 ? `în țară${e.judet ? ", " + e.judet : ""}` : `${Math.round(e.distanta_km)} km de graniță`);
   return p.join(" · ");
 }
 function surse(e) {

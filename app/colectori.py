@@ -50,14 +50,31 @@ def _titlu_mapa(o):
     return fel + (f" ×{o['amount']}" if (o.get("amount") or 1) > 1 else "") + (f", raportată spre {spre}" if spre else "")
 
 
+def confirma_romania(loc, vazut, din=None):
+    """MAPA.UA mută uneori o țintă fără s-o fi văzut din nou, iar noua poziție poate cădea în România (#6).
+    De aceea o poziție în România contează doar după o a doua observare, mai nouă, tot în România. Până atunci
+    ținta e „lângă”: zona 1, fără distanță, iar județul în care a căzut e asociat fără distanță.
+
+    loc: rezultatul db.zona; vazut: last_seen; din: in_romania_din de la citirea anterioară, dacă era în România.
+    Întoarce (loc, câmpurile pentru detalii). O țintă care iese din România o ia de la capăt."""
+    zona, _, _, judete = loc
+    if zona != 0:
+        return loc, {}
+    din = vazut if din is None else din
+    if vazut > din:
+        return loc, {"in_romania_din": din}
+    return ((1, None, None, {cod: km or None for cod, km in judete.items()}),
+            {"in_romania_din": din, "romania_neconfirmata": True})
+
+
 async def mapa_obiecte(http):
     d = (await ia(http, f"{MAPA}/current")).json()
     if abs(acum().timestamp() - d["ts"]) > 600:
         raise ValueError(f"date vechi, ts={d['ts']}")
     n = 0
     async with db.pool.connection() as c:
-        cunoscute = {r["cheie"] for r in await (await c.execute(
-            "SELECT cheie FROM evenimente WHERE tip = 'aerian' AND stare = 'activ'")).fetchall()}
+        cunoscute = {r["cheie"]: r["detalii"] for r in await (await c.execute(
+            "SELECT cheie, detalii FROM evenimente WHERE tip = 'aerian' AND stare = 'activ'")).fetchall()}
         for o in d["objects"]:
             if o.get("lat") is None or o.get("lon") is None:
                 continue
@@ -70,6 +87,8 @@ async def mapa_obiecte(http):
             loc = await db.zona(c, o["lat"], o["lon"])
             if loc[0] is None and f"mapa_ua:{o['id']}" not in cunoscute:
                 continue
+            loc, romania = confirma_romania(
+                loc, o["last_seen"], cunoscute.get(f"mapa_ua:{o['id']}", {}).get("in_romania_din"))
             o = {k: v for k, v in o.items() if k != "trail"}
             # Poziția prezisă se schimbă la fiecare citire; în brut păstrăm doar ce s-a observat.
             observat = {k: v for k, v in o.items() if not k.startswith("predicted_")}
@@ -82,7 +101,7 @@ async def mapa_obiecte(http):
                 stare="activ" if viu else "inchis", referinta="https://mapa.ua/",
                 detalii={"text_original": o.get("title"), "cantitate": o.get("amount"), "directie": o.get("heading"),
                          "viteza_kmh": o.get("speed_kmh"), "lansat_din": o.get("from_zone"),
-                         "spre": o.get("to_city"), "motiv_inchidere": STARI_MAPA.get(o["status"])})
+                         "spre": o.get("to_city"), "motiv_inchidere": STARI_MAPA.get(o["status"]), **romania})
             n += 1
     return n
 
