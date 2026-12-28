@@ -138,7 +138,7 @@ O valoare greșită la variabilele `HARTA_…`, `ADSB_…`, `COLECTORI_DEZACTIVA
 
 ### Surse opționale
 
-`SURSE_OPTIONALE=xydessa_live` pornește citirea unui canal public de Telegram din Odesa, o dată pe minut. **Schimbă situația și trimite mai multe alarme**: un mesaj despre o țintă spre Vâlcov, Chilia, Izmail sau Reni pune Tulcea în `langa_judet` 30 de minute ([regula](docs/reguli.md#canalul-xydessa_live)).
+`SURSE_OPTIONALE=xydessa_live` pornește citirea unui canal public de Telegram din Odesa, o dată pe minut. **Schimbă situația și trimite mai multe alarme**: un mesaj despre o țintă spre Vâlcov, Chilia, Izmail sau Reni pune Tulcea în `langa_judet` 30 de minute, iar unul despre o țintă ajunsă în R. Moldova pune România în `in_regiune` ([regula](docs/reguli.md#canalul-xydessa_live)).
 
 - Câștigul: într-o lună, 9 din 13 mesaje RO-Alert pentru Tulcea precedate de un mesaj, față de 6 doar cu Forțele Aeriene UA. Costul: 6 episoade în plus fără RO-Alert.
 - Canalul e neoficial și anonim. Poate greși, își poate schimba stilul sau se poate opri.

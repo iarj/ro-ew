@@ -6,6 +6,10 @@ Cât timp versiunea începe cu `0.`, o versiune minoră (de exemplu 0.4.0) poate
 
 ## [Nelansat]
 
+### Adăugat
+
+- Cu `SURSE_OPTIONALE=xydessa_live`, un mesaj despre o țintă ajunsă în R. Moldova pune România în `in_regiune` 30 de minute, fără punct pe hartă și fără efect asupra județelor. În măsurătoare: 4 din 15 intrări anunțate oficial, fără episoade în plus în 58 de zile (#26).
+
 ### Schimbat
 
 - O țintă MAPA.UA cu poziția în România dă `in_romania` și `in_judet` doar după o a doua observare, tot în România. Până atunci dă `langa_granita` și `langa_judet`, cu mențiunea „poziție în România, neconfirmată”: sursa mută uneori ținte fără să le fi văzut din nou. Dacă ai notificări doar pentru `in_romania` sau `in_judet`, ele vin mai târziu (#6).

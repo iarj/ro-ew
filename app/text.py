@@ -28,11 +28,12 @@ def locuri_mentionate(text):
     return [(n, la, lo) for r, n, la, lo in LOCURI if re.search(r, text, re.I)]
 
 
-# Zone numite fără localitate: (nume, județele românești de lângă ele). Alese după măsurătoarea din #31.
+# Zone numite fără localitate: (nume, zona din docs/reguli.md, județele românești de lângă ele).
+# Alese după măsurătoarea din #31.
 # Doar formulările măsurate: „на південь Одещини”, „на південь області”. „З півдня” (dinspre sud) nu e o destinație.
 _ODESA = re.compile(r"одещин|одеськ", re.I)
 _SUD = re.compile(r"\b(південь|півдні)\s+(одещин|одеськ|област)", re.I)
-SUDUL_ODESEI = ("sudul regiunii Odesa", ("RO225",))
+SUDUL_ODESEI = ("sudul regiunii Odesa", 1, ("RO225",))
 
 
 def zona_mentionata(text):
@@ -56,6 +57,20 @@ def locuri_xydessa(text):
     if not _IN_ZBOR_RU.search(text) or _ALTCEVA_RU.search(text):
         return []
     return [(n, la, lo) for _, n, la, lo in LOCURI if n in _LOCURI_RU and re.search(_LOCURI_RU[n], text, re.I)]
+
+
+# Ținte ajunse în R. Moldova (#26). „Молдаванка” și „Молдованка” sunt cartierul din Odesa, deci nu se potrivesc.
+# „Улетел в” și „на территории” contează doar aici: lângă numele unei localități ar prinde și știri locale.
+_MOLDOVA_RU = re.compile(r"\bмолдави[яюией]|\bмолдов[аыуео]\b|\bр[ыиі]бниц|\bприднестров", re.I)
+_AJUNS_RU = re.compile(r"улет|на территори", re.I)
+MOLDOVA = ("R. Moldova", 2, ())
+
+
+def zona_xydessa(text):
+    """R. Moldova, dintr-un mesaj xydessa_live despre o țintă în zbor care nu numește o localitate din _LOCURI_RU."""
+    if not _MOLDOVA_RU.search(text) or _ALTCEVA_RU.search(text) or locuri_xydessa(text):
+        return None
+    return MOLDOVA if _IN_ZBOR_RU.search(text) or _AJUNS_RU.search(text) else None
 
 
 def subtip_mentiune(text):

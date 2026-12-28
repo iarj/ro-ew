@@ -189,6 +189,42 @@ async def test_xydessa_localitati(mesaj, locuri):
     assert [n for n, _, _ in text.locuri_xydessa(mesaj)] == locuri
 
 
+@pytest.mark.parametrize("mesaj, moldova", [
+    ("Реактив залетел в Молдавию", True),
+    ("один улетел в Молдову", True),
+    ("Он уже на территории Молдовы", True),
+    ("летит дальше, Рыбница", True),
+    ("Шахед, курс Молдаванка", False),  # cartier din Odesa
+    ("Прошёл Молдованку, высота 500", False),
+    ("Хочет в Молдавию", False),  # intenție, nu o țintă ajunsă
+    ("Молдавия", False),
+    ("Граница с Молдовой закрыта, машины направляют в объезд", False),
+    ("Отбой, шахед улетел в Молдову", False),
+    ("шахед, курс Кучурган", False),  # în Ucraina; în măsurătoare dădea doar alarme în plus
+    ("шахед через Молдову на Рени", False),  # are localitate: se folosește ea
+])
+async def test_xydessa_moldova(mesaj, moldova):
+    assert (text.zona_xydessa(mesaj) is not None) == moldova
+
+
+async def test_xydessa_moldova_da_doar_in_regiune():
+    """Regula din #26: România în `in_regiune`, fără punct pe hartă și fără efect asupra județelor."""
+    pagina = http(pagina_telegram("Реактив залетел в Молдавию", post="xydessa_live/1"))
+    await colectori.xydessa_live(pagina)
+    await colectori.xydessa_live(pagina)  # recitirea nu dublează
+    m, = await ev("mentiune")
+    assert (m["geom"], m["zona"], m["distanta_km"], m["judete"]) == (None, 2, None, {})
+    assert m["titlu"] == "Dronă, mesaj despre R. Moldova" and m["detalii"] == {"loc": "R. Moldova"}
+    await stare.intretinere()
+    judete = [r["cod"] for r in await db.interogare("SELECT cod FROM judete")]
+    s = await stare.sinteza(judete)
+    assert (s["situatie"], s["motive"], s["obiecte_langa_granita"]) == ("in_regiune", [m["titlu"]], 0)
+    assert {v["situatie"] for v in s["judete"].values()} == {"fara_raportari"}
+    await db.interogare("UPDATE evenimente SET expira_la = now() - interval '1 second'")
+    await stare.intretinere()
+    assert (await stare.sinteza())["situatie"] == "fara_raportari"
+
+
 async def test_xydessa_alarmeaza_tulcea_fara_sa_arate_textul():
     """Regula din #26: ca la un mesaj al Forțelor Aeriene despre aceeași localitate, dar neoficial."""
     pagina = http(pagina_telegram("шахед летит на Вилково", post="xydessa_live/1"))
