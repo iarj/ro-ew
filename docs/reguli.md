@@ -5,7 +5,7 @@ Regulile de mai jos decid ce apare pe hartă, ce situație se raportează și ce
 ## Principii
 
 - **Situația descrie ce s-a raportat, nu un grad de pericol.** Niciun nume de stare nu sugerează „sigur”.
-- **Fără predicții.** Pozițiile prezise de surse (de exemplu `predicted_lat` la MAPA.UA) nu se folosesc. „Raportată spre X” e afirmația sursei.
+- **Fără predicții.** Pozițiile prezise de surse (de exemplu `predicted_lat` la MAPA.UA) nu se folosesc. „Raportată spre X” e afirmația sursei. Nici `lat` și `lon` nu sunt mereu o observare: vezi [Poziții în România](#poziții-în-românia).
 - **Coroborat înseamnă origini independente**, nu mai multe site-uri care preiau din același loc.
 - **Trei momente pentru fiecare eveniment:** `publicat_la` (când a publicat sursa), `observat_la` (momentul la care se referă) și `colectat_la` (când a aflat aplicația).
 
@@ -27,8 +27,8 @@ Pragul de 170 km include orașul Odesa (aproximativ 150 km de graniță), cu o m
 
 | Situație | Când |
 |---|---|
-| `in_romania` | un obiect raportat în țară, sau o intrare în spațiul aerian raportată în ultimele 3 ore |
-| `langa_granita` | un obiect în zona 1, sau un mesaj despre [sudul regiunii Odesa](#mesaje-fără-localitate) din ultimele 30 de minute |
+| `in_romania` | un obiect raportat în țară, [confirmat de o a doua observare](#poziții-în-românia), sau o intrare în spațiul aerian raportată în ultimele 3 ore |
+| `langa_granita` | un obiect în zona 1 sau cu o poziție în România neconfirmată, sau un mesaj despre [sudul regiunii Odesa](#mesaje-fără-localitate) din ultimele 30 de minute |
 | `in_regiune` | un obiect în zona 2, sau un incident în R. Moldova confirmat oficial în ultimele 90 de minute |
 | `necunoscut` | o sursă critică activă nu răspunde și nu există raportări |
 | `acoperire_redusa` | nu există raportări, sursele critice active răspund, dar cel puțin una e dezactivată din `.env` |
@@ -48,13 +48,25 @@ Pentru fiecare dintre cele 42 de județe se aplică aceleași reguli, cu distan�
 
 | Situație | Când |
 |---|---|
-| `in_judet` | obiect în județ |
-| `langa_judet` | obiect sub 30 km de județ; pentru Tulcea, și un mesaj despre [sudul regiunii Odesa](#mesaje-fără-localitate) |
+| `in_judet` | obiect în județ, [confirmat de o a doua observare](#poziții-în-românia) |
+| `langa_judet` | obiect sub 30 km de județ sau cu o poziție neconfirmată în județ; pentru Tulcea, și un mesaj despre [sudul regiunii Odesa](#mesaje-fără-localitate) |
 | `in_romania` | intrare în spațiul aerian raportată fără loc precis |
 | `in_regiune` | obiect sub 170 km de județ |
 | `necunoscut`, `acoperire_redusa`, `fara_raportari` | ca la nivel național |
 
 **Evenimentele fără poziție** (intrările MAPA.UA `/countries`, comunicatele) se asociază județelor numite în text; la comunicate se caută în textul complet. Dacă textul nu numește niciun județ, se asociază celor 8 județe de la granița cu Ucraina și R. Moldova: Maramureș, Satu Mare, Suceava, Botoșani, Iași, Vaslui, Galați, Tulcea. Regula e provizorie; lista se schimbă cu `JUDETE_GRANITA` (coduri NUTS separate prin virgulă). Cum se verifică pe date reale: [evaluare.md](evaluare.md).
+
+### Poziții în România
+
+MAPA.UA mută uneori o țintă pe hartă fără s-o fi văzut din nou: coordonatele se schimbă, dar `last_seen` rămâne același. Lângă Dunăre, noua poziție poate cădea în România. De aceea:
+
+- prima poziție în România pune ținta **lângă** graniță și lângă județul în care a căzut (`langa_granita`, `langa_judet`), fără distanță. Alarma pornește, dar aplicația nu spune că ținta e în țară;
+- `in_romania` și `in_judet` apar la a doua observare, adică una cu `last_seen` mai nou, tot în România. O recitire a aceleiași observări nu contează;
+- dacă ținta iese din România, numărătoarea o ia de la capăt.
+
+Pe hartă și în istoric, o astfel de țintă are mențiunea „poziție în România, neconfirmată”, iar în API `detalii.romania_neconfirmata`. Intrările raportate de MAPA.UA `/countries` nu trec prin această regulă.
+
+Regula a fost aleasă după o măsurătoare pe 12 zile ([#6](https://github.com/iarj/ro-ew/issues/6)): în toate cele 3 episoade cu ținte în România, fiecare țintă avea o singură poziție acolo și nu s-a găsit un RO-Alert la acea oră. **Costul:** la o intrare reală, `in_romania` apare abia la a doua observare. Cu cât mai târziu nu se știe, pentru că datele nu conțin nicio intrare confirmată.
 
 ### Mesaje fără localitate
 

@@ -145,6 +145,8 @@ def clasifica(ev, critic, judet=None, dezactivate=()):
         situatie = "fara_raportari"
 
     def motiv(e, km):
+        if km is None and (e.get("detalii") or {}).get("romania_neconfirmata"):
+            return e["titlu"][:140] + " (poziție în România, neconfirmată)"
         return e["titlu"][:140] + (f" ({km:.0f} km)" if km is not None else "")
     motive = ([motiv(e, e["distanta_km"]) for e in incalcari] + [motiv(e, km) for e, _, km in aeriene]
               + [motiv(e, e["distanta_km"]) for e in moldova])[:5]
