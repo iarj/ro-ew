@@ -29,7 +29,7 @@ Pragul de 170 km include orașul Odesa (aproximativ 150 km de graniță), cu o m
 |---|---|
 | `in_romania` | un obiect raportat în țară, [confirmat de o a doua observare](#poziții-în-românia), sau o intrare în spațiul aerian raportată în ultimele 3 ore |
 | `langa_granita` | un obiect în zona 1 sau cu o poziție în România neconfirmată, sau un mesaj despre [sudul regiunii Odesa](#mesaje-fără-localitate) din ultimele 30 de minute |
-| `in_regiune` | un obiect în zona 2, sau un incident în R. Moldova confirmat oficial în ultimele 90 de minute |
+| `in_regiune` | un obiect în zona 2, sau un incident în R. Moldova confirmat oficial în ultimele 90 de minute, sau un mesaj [`xydessa_live`](#canalul-xydessa_live) despre o țintă în R. Moldova din ultimele 30 de minute |
 | `necunoscut` | o sursă critică activă nu răspunde și nu există raportări |
 | `acoperire_redusa` | nu există raportări, sursele critice active răspund, dar cel puțin una e dezactivată din `.env` |
 | `fara_raportari` | toate sursele critice răspund și nu raportează nimic. **Nu înseamnă că e sigur.** |
@@ -83,11 +83,14 @@ Regula a fost aleasă după o măsurătoare pe 29 de zile ([#31](https://github.
 
 Oprit implicit; se pornește cu `SURSE_OPTIONALE=xydessa_live`. E un canal neoficial din Odesa, care scrie scurt, în rusă, în timpul zborului: „летит на Вилково” (zboară spre Vâlcov).
 
-- Contează doar mesajele care numesc Izmail, Reni, Chilia, Vâlcov, Bolgrad sau Tatarbunar și descriu o țintă sau o mișcare. Știrile de trafic și încetările se exclud. Celelalte mesaje nu se salvează.
+- Contează doar mesajele care numesc Izmail, Reni, Chilia, Vâlcov, Bolgrad sau Tatarbunar și descriu o țintă sau o mișcare, sau spun că o țintă a ajuns în R. Moldova. Știrile de trafic și încetările se exclud. Celelalte mesaje nu se salvează.
 - Efectul e cel al unui mesaj al Forțelor Aeriene UA despre aceeași localitate, timp de 30 de minute: `langa_judet` pentru județele la sub 30 km, `in_regiune` pentru cele la sub 170 km.
+- Un mesaj despre o țintă în R. Moldova, fără una dintre localitățile de mai sus, pune România în `in_regiune` 30 de minute. Nu are punct pe hartă și nu schimbă niciun județ.
 - Statutul e `osint_neconfirmat`. Nu confirmă MAPA.UA sau Forțele Aeriene UA, pentru că nu îi știm sursa.
 
 Regula a fost aleasă după o măsurătoare pe 30 de zile ([#26](https://github.com/iarj/ro-ew/issues/26)): împreună cu Forțele Aeriene UA prinde 9 din 13 mesaje RO-Alert pentru Tulcea, față de 6, cu prețul a 6 episoade în plus fără RO-Alert. Filtrul a fost ales pe aceleași mesaje, deci în viitor poate merge mai slab.
+
+Pentru R. Moldova, măsurătoarea are 58 de zile: 4 din 15 intrări anunțate de Armata Națională a R. Moldova, fără niciun episod în plus. Și acest filtru a fost ales pe aceleași mesaje.
 
 ## Statutul raportării
 

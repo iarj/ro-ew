@@ -236,7 +236,7 @@ async def _canal(http, canal):
     async with db.pool.connection() as c:
         for post, t, mesaj in await _mesaje(http, canal):
             if canal == XYDESSA:
-                locuri, zona = text.locuri_xydessa(mesaj), None
+                locuri, zona = text.locuri_xydessa(mesaj), text.zona_xydessa(mesaj)
             else:
                 locuri, zona = text.locuri_mentionate(mesaj), text.zona_mentionata(mesaj)
             if not locuri and not zona and (canal == XYDESSA or not text.ROMANIA.search(mesaj)):
@@ -245,8 +245,9 @@ async def _canal(http, canal):
             expira = t + timedelta(minutes=30)
             fel = text.subtip_mentiune(mesaj)
             tinte = [(nume, lat, lon, None) for nume, lat, lon in locuri]
-            if zona:  # lângă graniță, dar fără poziție: nu inventăm un punct pe hartă
-                tinte.append((zona[0], None, None, (1, None, None, {cod: None for cod in zona[1]})))
+            if zona:  # zonă cunoscută, dar fără poziție: nu inventăm un punct pe hartă
+                nume, z, judete = zona
+                tinte.append((nume, None, None, (z, None, None, {cod: None for cod in judete})))
             for nume, lat, lon, loc in tinte:
                 detalii = {"loc": nume}
                 if canal != XYDESSA:  # textul lui, adesea vulgar, nu se afișează; rămâne linkul
